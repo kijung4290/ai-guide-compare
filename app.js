@@ -22,7 +22,7 @@ const presets={
   '추가 기관':additions.map(g=>g.org),
   '국내':all.filter(id=>!international.includes(id)),
   '해외·국제':international,
-  '복지·돌봄': ['cj','kohi','basw','nhs','who']
+  '복지·돌봄': ['cj','kohi','basw','who']
 };
 $('.presets').innerHTML=Object.entries(presets).map(([label,ids])=>`<button data-set="${label}">${label}<span>${ids.length}</span></button>`).join('');
 const external = (url,text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${text} ${icon('out',15)}</a>`;
@@ -95,8 +95,6 @@ function sourceNote(g) {
   const notes=[g.summary||g.note];
   if(g.org==='pipc') notes.push('안내서 무단 전재 금지 · 인용 시 출처 표시');
   if(g.source?.inline) notes.push('PDF를 연 뒤 브라우저의 다운로드 버튼으로 저장하세요.');
-  if(['nhs','au','nih'].includes(g.org)) notes.push('접속 시 브라우저 확인 절차가 있을 수 있습니다.');
-  if(g.org==='ca') notes.push('발행처 접속이 지연될 수 있습니다.');
   return notes.filter(Boolean).map(n=>`<small class="note">${n}</small>`).join('');
 }
 function fileInfo(g) {
@@ -187,7 +185,7 @@ function showFilter(){
 function method(){
   openBox('비교 기준과 출처',`<div class="about">
   <h3>어떤 자료를 비교했나요?</h3>
-  <p>2026년 12월 29일 기준으로 발행기관이 공개한 자료 ${guideList.length}종을 확인했습니다. 공동 발행처는 한 묶음으로 셉니다. ‘추가 기관’은 국내 5곳과 해외·국제기관 8곳입니다.</p>
+  <p>2026년 12월 29일 기준으로 발행기관이 공개한 자료 ${guideList.length}종을 확인했습니다. 공동 발행처는 한 묶음으로 셉니다. ‘추가 기관’은 국내 5곳과 해외·국제기관 4곳입니다.</p>
   <h3>자료의 범위</h3><p>한국보건복지인재원과 법원행정처는 발간 보도자료에서 확인한 범위만 다룹니다. WHO는 영문판과 국가생명윤리정책원의 한국어 번역본을 대조해 한 종으로 셉니다. 해외 지침의 적용 범위는 지역과 기관별로 다릅니다.</p>
   <h3>원문은 어떻게 받나요?</h3><p>직접 다운로드는 발행처에서 받은 파일을 그대로 제공합니다. 재배포 조건이 불분명하거나 별도 허락이 필요한 자료는 발행처로 연결합니다. 파일별 이용 조건과 확인값은 원문 자료실에서 볼 수 있습니다.</p>
   <h3>공통 원칙과 기관별 차이</h3><p>${topics.length}개 주제로 묶은 ${allRows.length}개 항목은 편집한 요약입니다. 공통 원칙은 각 주제에서 반복되는 취지이며, 차이는 적용 대상·제한 범위·절차 등 각 문서가 강조한 부분입니다. 한 기관만의 규정이라는 뜻은 아닙니다.</p>
