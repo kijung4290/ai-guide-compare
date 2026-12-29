@@ -9,7 +9,18 @@ const allRows = topics.flatMap(t=>t.rows);
 const orgName = id => groups[id][0];
 const mark = id => `<span class="mark" style="--org:${groups[id][2]}">${icon(groups[id][1],21)}</span>`;
 const publisher = id => `<span class="publisher">${mark(id)}<b>${orgName(id)}</b></span>`;
-const locationText = ([id,page]) => guides[id].viewer ? `PDF ${page}쪽` : page;
+const isPdf = g=>g.viewer || g.pdf || g.paper;
+const locationText = ([id,page]) => isPdf(guides[id]) ? `PDF ${page}쪽` : page;
+const metadata = g=>[g.date,g.country||'한국',g.user,g.summary?'발행기관 요약':''].filter(Boolean).join(' · ');
+const international=additions.filter(g=>g.country!=='한국').map(g=>g.org);
+const presets={
+  '전체 기관':all,
+  '추가 기관':additions.map(g=>g.org),
+  '국내':all.filter(id=>!international.includes(id)),
+  '해외·국제':international,
+  '복지·돌봄': ['cj','kohi','basw','nhs','who']
+};
+$('.presets').innerHTML=Object.entries(presets).map(([label,ids])=>`<button data-set="${label}">${label}<span>${ids.length}</span></button>`).join('');
 const external = (url,text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${text} ${icon('out',15)}</a>`;
 const total = n => `<span class="total">${n}</span>`;
 const guideList = Object.keys(guides).sort((a,b)=>guides[b].date.localeCompare(guides[a].date));
@@ -43,8 +54,7 @@ function record(row) {
 }
 function comparison() {
   const rows=topic.rows.filter(inScope);
-  const [a,b,note]=contrasts[topic.key];
-  const showNote=[a,b].every(id=>rows.some(r=>r[0]===id));
+  const notes=[contrasts[topic.key],...(additionalContrasts[topic.key]||[])].filter(([a,b])=>[a,b].every(id=>rows.some(r=>r[0]===id)));
   return `<aside class="panel">
     <h2>비교 주제 ${total(topics.length)}</h2>
     <div class="topic-list">${topics.map(t=>`<button data-topic="${t.key}" aria-pressed="${t===topic}">${icon(t.icon,20)}${t.name}${selected.length===all.length?icon('next',16):total(orgs(t.rows.filter(inScope)).length)}</button>`).join('')}</div>
@@ -58,7 +68,7 @@ function comparison() {
     <div class="differences"><h3>기관별 차이 ${total(orgs(rows).length+'곳')}</h3><span>${icon('file',15)}항목을 누르면 근거를 볼 수 있어요</span></div>
     ${selected.length<all.length?`<div class="notice">공통 원칙은 전체 자료 기준입니다. 선택한 ${selected.length}곳 중 이 주제에서 비교한 곳은 ${orgs(rows).length}곳입니다.</div>`:''}
     ${rows.map(record).join('')||'<div class="empty">선택한 기관에서 이 주제로 정리한 내용이 없습니다.<button class="reset" data-reset>전체 기관 보기</button></div>'}
-    ${showNote?`<div class="contrast"><h3>${icon('compare')} 함께 읽어 볼 차이</h3><p>${note}</p></div>`:''}
+    ${notes.length?`<div class="contrast"><h3>${icon('compare')} 함께 읽어 볼 차이</h3>${notes.map(([, ,note])=>`<p>${note}</p>`).join('')}</div>`:''}
   </section>`;
 }
 function matrix() {
@@ -79,19 +89,31 @@ function links(g, pages) {
       return external(g.viewer.replace('#viewer','?page='+page+'#viewer'),'PDF '+page+'쪽 열기');
     }).join(''):external(g.viewer,'PDF 원문 보기');
   }
-  return `<div class="links">${external(g.url,'발행처 바로가기')}${viewer}</div>`;
+  if(g.pdf){
+    viewer=pages?pages.split(', ').map(range=>{
+      const page=parseInt(range,10);
+      return external(g.pdf+'#page='+page,'PDF '+page+'쪽 열기');
+    }).join(''):external(g.pdf,'PDF 원문 보기');
+  }
+  const official=g.url===g.pdf?'':external(g.url,g.summary?'발행기관 안내':'발행처 바로가기');
+  const notice=['nhs','au','nih'].includes(g.org)?'<small>접속 시 브라우저 확인 절차가 있을 수 있습니다.</small>':'';
+  return `<div class="links">${official}${viewer}${g.full?external(g.full,'지침 전문 보기'):''}${notice}</div>`;
 }
 function library() {
   const list=guideList.filter(id=>selected.includes(guides[id].org));
   return `<section class="panel wide"><div class="heading"><h2>원문 자료실 ${total(list.length+'종')}</h2>${filterButton()}</div>
-    <p class="hint">발행·게시 월 순으로 정리했습니다. 주제를 누르면 해당 문서의 비교 항목으로 이동합니다.</p>
+    <p class="hint">제정·발행 또는 웹페이지 게시·갱신 월을 표시합니다. 해외 지침은 각 지역과 기관의 적용 대상을 확인하세요.</p>
     ${list.map(id=>{
       const g=guides[id];
-      return `<article>${publisher(g.org)}<div><small>${g.date} · ${g.user}</small><h3>${g.title}</h3>
+      return `<article>${publisher(g.org)}<div><small>${metadata(g)}</small><h3>${g.title}</h3>${g.original?`<small lang="en">${g.original}</small>`:''}
       <div class="tags">${topics.filter(t=>t.rows.some(r=>r[0]==id)).map(t=>`<button data-jump="${t.key}" data-doc="${id}">${t.name}</button>`).join('')}</div></div>${links(g)}</article>`;
     }).join('')}</section>`;
 }
 function render() {
+  document.querySelectorAll('[data-set]').forEach(button=>{
+    const ids=presets[button.dataset.set];
+    button.setAttribute('aria-pressed',ids.length===selected.length && ids.every(id=>selected.includes(id)));
+  });
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
   main.className='wrap '+view;
   main.innerHTML=({compare:comparison,map:matrix,library})[view]();
@@ -107,8 +129,11 @@ function openBox(title,html){
 function sourceInfo(row,t){
   const [id,,kind,title,body]=row, g=guides[id];
   return `<div class="evidence">${publisher(g.org)}<h3>${title}</h3><p>${body}</p>
-  <div class="citation"><small>${g.date} · ${g.user}</small><b>${g.title}</b><strong>${locationText(row)}</strong></div>
-  ${g.viewer?'<small>표지를 1쪽으로 센 PDF 순서입니다. 인쇄된 쪽수와 다를 수 있습니다.</small>':''}${links(g,row[1])}</div>`;
+  <div class="citation"><small>${metadata(g)}</small><b>${g.title}</b>
+  ${g.original?`<small lang="en">${g.original}</small>`:''}
+  <strong>${locationText(row)}${row[5]?' · '+row[5]:''}</strong></div>
+  ${g.summary||g.note?`<small>${g.summary||g.note}</small>`:''}
+  ${isPdf(g)?'<small>표지를 1쪽으로 센 PDF 순서입니다. 인쇄된 쪽수와 다를 수 있습니다.</small>':''}${links(g,row[1])}</div>`;
 }
 function showFilter(){
   openBox('비교할 기관 선택',`<div class="choices"><label><input type="checkbox" id="every">전체 기관</label>${all.map(id=>`<label><input type="checkbox" value="${id}" ${selected.includes(id)?'checked':''}>${orgName(id)}</label>`).join('')}</div><button class="apply"></button>`);
@@ -129,8 +154,9 @@ function showFilter(){
 function method(){
   openBox('비교 기준과 출처',`<div class="about">
   <h3>어떤 자료를 비교했나요?</h3>
-  <p>2026년 12월 29일 기준, ${external('https://guides.modernweblabs.com/','모던웹연구소 공공 AI 가이드 라이브러리')}에서 선정한 11종에 청주복지재단 보안설정 자료와 건양대학교 웹 지침을 더했습니다. 공동 발행처는 한 묶음으로 셉니다.</p>
-  <h3>공통 원칙과 기관별 차이</h3><p>9개 주제로 묶은 ${allRows.length}개 항목은 원문을 읽고 편집한 요약입니다. 공통 원칙은 각 주제에서 반복되는 취지이며, 차이는 적용 대상·제한 범위·절차 등 각 문서가 강조한 부분입니다. 한 기관만의 규정이라는 뜻은 아닙니다.</p>
+  <p>2026년 12월 29일 기준, ${external('https://guides.modernweblabs.com/','모던웹연구소 공공 AI 가이드 라이브러리')}에서 고른 11종과 별도로 조사한 15종을 다룹니다. 공동 발행처는 한 묶음으로 셉니다. ‘추가 기관’은 이번에 더한 국내 5곳과 해외·국제기관 8곳입니다.</p>
+  <h3>자료의 범위</h3><p>한국보건복지인재원·법원행정처·WHO는 발행기관이 공개한 설명에서 확인된 내용만 반영했습니다. 해외 지침은 각 지역과 발행기관의 기준이며 한국에서의 의무를 뜻하지 않습니다.</p>
+  <h3>공통 원칙과 기관별 차이</h3><p>${topics.length}개 주제로 묶은 ${allRows.length}개 항목은 편집한 요약입니다. 공통 원칙은 각 주제에서 반복되는 취지이며, 차이는 적용 대상·제한 범위·절차 등 각 문서가 강조한 부분입니다. 한 기관만의 규정이라는 뜻은 아닙니다.</p>
   <h3>표시를 읽는 법</h3><p>제한은 하지 말라는 내용, 주의는 위험 안내, 권고는 권장하는 행동입니다. 원칙과 지침은 판단 기준과 절차를, 실무와 예시는 활용 방법을 뜻합니다. 편집상 분류이며 법적 구속력을 평가하지 않습니다.</p>
   <h3>근거 확인</h3><p>PDF 쪽수는 표지부터 셉니다. 그림과 웹 자료는 항목명을 표시합니다. 실제 적용 전 발행처의 개정본과 내부 규정을 확인하세요.</p>
   <small>시각 디자인 · ${external('https://github.com/kijung4290/parkjuimdesign','박주임 Clay Kit')} · Pretendard · Lucide</small></div>`);
@@ -153,7 +179,7 @@ function search(){
   const matches=[];
   for(const t of topics) for(const row of t.rows) {
     const g=guides[row[0]];
-    const haystack=[t.name,t.question,t.common,orgName(g.org),g.title,g.user,...row.slice(2)].join(' ').toLowerCase();
+    const haystack=[t.name,t.question,t.common,orgName(g.org),g.title,g.alias,g.original,metadata(g),...row.slice(2)].join(' ').toLowerCase();
     if(words.every(w=>haystack.includes(w))) matches.push(`<button data-jump="${t.key}" data-doc="${row[0]}">${mark(g.org)}<span>${row[3]}<small>${orgName(g.org)} · ${t.name}</small></span>${icon('next',15)}</button>`);
   }
   results.innerHTML=`<p>전체 자료에서 검색 · ${matches.length}건</p>`+(matches.join('')||'<div class="empty">다른 단어로 검색해 보세요.</div>');
@@ -187,6 +213,7 @@ document.addEventListener('click',e=>{
   if(e.target===dialog)dialog.close();
   if(!b)return;
   const d=b.dataset;
+  if(d.set)change(view,topic,presets[d.set]);
   if('close' in d)dialog.close();
   if('filter' in d)showFilter();
   if('reset' in d)change(view,topic,all);

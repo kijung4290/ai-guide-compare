@@ -253,3 +253,52 @@ dialog .links{margin-top:17px}
 .contrast p{font-size:15px;font-weight:500;line-height:1.6;color:#334e74}
 @page{margin:13mm}
 @media print{.hint{display:none}.contrast p{font-size:12px}.record:focus{background:transparent}}
+
+/* 기관 수가 늘어나도 비교 범위와 기준을 한 화면에서 고릅니다. */
+.presets{display:flex;gap:9px;margin-bottom:19px;overflow:auto;scrollbar-width:thin}
+.presets button{background:#fff;border:1px solid #d9e1ef;border-radius:13px;color:#455775;gap:8px;padding:9px 15px;font-size:15px;flex:none}
+.presets span{font-size:13px;color:#607392}
+.presets button[aria-pressed=true],.presets button:hover{border-color:#8cb7fa;background:#e1edff;color:#1655b6}
+.presets button[aria-pressed=true] span{color:#1655b6}
+.contrast p+p{margin-top:12px}
+.links small{font-size:12px}
+article .links small{text-align:right}
+.citation strong{overflow-wrap:anywhere;font-size:15px}
+.evidence>small,article [lang=en]{display:block;margin:5px 0}
+.choices{max-height:54dvh;overflow:auto;overscroll-behavior:contain}
+.choices label:first-child{position:sticky;top:0;background:white}
+.choices label{padding-block:9px}
+.tablebox{max-height:74vh;overscroll-behavior-x:contain}
+table{min-width:1060px}
+td{width:7.45%}
+thead th{position:sticky;top:0;z-index:2;background:white}
+thead th:first-child{z-index:3}
+th button{font-size:14px}
+@media(min-width:941px){
+  aside.panel{max-height:calc(100dvh - 30px);overflow:auto;scrollbar-width:thin}
+  .hero{padding-bottom:27px;min-height:245px}
+}
+@media(max-width:730px){
+  .presets{gap:6px;flex-wrap:wrap;margin-bottom:13px}
+  .presets button{font-size:13px;padding:6px 9px;gap:5px;border-radius:10px}
+  .presets span{font-size:12px}
+  table{min-width:926px}
+  .tablebox{max-height:70dvh}
+}
+@media screen and (max-width:480px){
+  .presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .presets button{grid-column:span 2;padding-inline:2px}
+  .presets button:nth-child(n+4){grid-column:span 3}
+}
+@media print{
+  .presets{display:none}
+  .tablebox{max-height:none;overflow:visible}
+  table{min-width:0;border-spacing:2px}
+  th button{font-size:10px;padding:1px;height:63px;line-height:1.2}
+  th:first-child{width:16%;padding:2px}
+  th .publisher{line-height:1.15}
+  td{width:auto}
+  .cell{height:29px}
+  thead th{position:static}
+  tr{break-inside:avoid}
+}
