@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>기관별 AI 가이드 비교 | AI 가이드맵</title>
-  <meta name="description" content="국내외 19개 기관의 AI 지침과 공식 안내 22종을 복지·의료·행정·교육·금융 등 11개 주제로 비교합니다.">
+  <meta name="description" content="국내외 25개 기관의 공개 자료 29종에서 11개 주제의 AI 활용 근거 216건을 비교하고 사회복지 현장 등에서 쓰는 양식과 예시 19건을 확인하세요.">
   <link rel="icon" href="icon-document.png">
   <link rel="preload" as="font" href="PretendardVariable.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="clay.css">
@@ -15,6 +15,8 @@
   <script defer src="institutions.js"></script>
   <script defer src="sources.js"></script>
   <script defer src="evidence.js"></script>
+  <script defer src="welfare.js"></script>
+  <script defer src="forms.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body class="pj">
@@ -25,6 +27,7 @@
       <nav aria-label="메인 메뉴">
         <button data-view="compare"><i data-icon="compare"></i>조항별 비교</button>
         <button data-view="map"><i data-icon="matrix"></i>비교표</button>
+        <button data-view="forms"><i data-icon="checkfile"></i>양식 모음</button>
         <button data-view="library"><i data-icon="lib"></i>원문 자료실</button>
       </nav>
       <div class="tools"><button class="raised" id="print" title="인쇄" aria-label="인쇄"><i data-icon="print"></i></button>
@@ -35,10 +38,10 @@
   <div class="wrap hero">
     <div class="intro">
       <h1>기관별 <strong>AI 가이드</strong> 비교</h1>
-      <p>국내외 19개 기관의 공개 자료 22종을 11개 주제로 비교해 보세요.</p>
+      <p>국내외 25개 기관의 자료 29종을 11개 주제로 비교해 보세요.</p>
       <div class="search">
         <i data-icon="search"></i>
-        <input id="query" type="search" placeholder="기관명, 주제, 조항 내용 검색" autocomplete="off" aria-label="기관명, 주제, 조항 내용 검색" aria-controls="results">
+        <input id="query" type="search" placeholder="기관명, 주제, 조항, 양식 검색" autocomplete="off" aria-label="기관명, 주제, 조항, 양식 검색" aria-controls="results">
         <kbd>/</kbd>
         <div hidden id="results"></div>
       </div>

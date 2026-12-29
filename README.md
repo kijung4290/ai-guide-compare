@@ -2,7 +2,9 @@
 
 [기관별 AI 가이드 비교](https://kijung4290.github.io/ai-guide-compare/) · [원문 자료실](https://kijung4290.github.io/ai-guide-compare/#view=library) · [WHO 비교표](https://kijung4290.github.io/ai-guide-compare/#view=map&org=who)
 
-2026년 12월 29일 기준으로 발행기관 19곳의 공개 자료 22종에서 11개 주제의 근거 164건을 정리했습니다. 공동 발행처는 한 묶음으로 셉니다.
+2026년 12월 30일 기준으로 발행기관 25곳의 공개 자료 29종에서 11개 주제의 근거 216건을 정리했습니다. 공동 발행처는 한 묶음으로 셉니다.
+
+[복지·돌봄 비교표](https://kijung4290.github.io/ai-guide-compare/#view=map&org=scrc,sasw,seongsu,nurim,cj,kohi,mohw,basw,who,civil) · [양식 모음 19건](https://kijung4290.github.io/ai-guide-compare/#view=forms) · [서울장애인종합복지관 양식·예시](https://kijung4290.github.io/ai-guide-compare/#view=forms&org=scrc)
 
 - 비교표의 숫자는 해당 주제에서 인용한 문서 수입니다. 빈칸은 근거를 싣지 않은 범위이며 기관의 허용·금지 여부를 뜻하지 않습니다.
 - 기관별 항목을 누르면 발행처와 근거 위치를 확인할 수 있습니다. PDF는 표지를 첫 쪽으로 세고, 범위로 표시한 링크는 첫 쪽에서 열립니다. 일부 모바일 뷰어는 쪽 이동을 지원하지 않습니다.
@@ -11,11 +13,19 @@
 
 ## 자료 범위
 
-발행처의 게시물과 파일을 기준으로 대조했습니다. 22종 중 17종은 지침·안내서 전문이 담긴 PDF, 2종은 한국보건복지인재원과 법원행정처의 발간 보도자료 PDF, 3종은 웹·그림 자료입니다. 방송미디어통신위원회는 보도자료 붙임에 윤리원칙 전문이 있어 17종에 포함했습니다. 보도자료만 확인한 두 건은 교재·가이드북 전문의 내용을 추정하지 않았습니다. 이 비교는 각 자료의 관련 항목을 선별한 것으로, 모든 문장을 망라하지 않습니다.
+발행처의 게시물과 파일을 기준으로 대조했습니다. 29종 중 22종은 지침·안내서·토론회 초안 등이 담긴 PDF, 2종은 한국보건복지인재원과 법원행정처의 발간 보도자료 PDF, 5종은 웹·그림·전자책 자료입니다. 방송미디어통신위원회는 보도자료 붙임에 윤리원칙 전문이 있습니다. 보도자료만 확인한 두 건은 교재·가이드북 전문의 내용을 추정하지 않았습니다. 이 비교는 각 자료의 관련 항목을 선별한 것으로, 모든 문장을 망라하지 않습니다.
 
 - [직접 다운로드](https://kijung4290.github.io/ai-guide-compare/#view=library&format=stored)에서 8종의 파일 9개를 제공합니다. WHO의 영문 원본과 한국어 번역본은 한 종으로 집계합니다.
-- [발행처 PDF](https://kijung4290.github.io/ai-guide-compare/#view=library&format=publisher) 11종 중 10종은 발행처 파일로 연결합니다. 고려대와 영국사회복지사협회는 PDF를 연 뒤 브라우저에서 저장합니다. 서울대는 자료실 게시물에서 국문 PDF를 선택합니다.
-- [웹·그림 자료](https://kijung4290.github.io/ai-guide-compare/#view=library&format=web)는 해당 판의 원문 페이지로 연결합니다. 이전 판의 PDF로 대체하거나 웹 화면을 PDF로 변환하지 않았습니다.
+- [발행처 PDF](https://kijung4290.github.io/ai-guide-compare/#view=library&format=publisher) 16종 중 14종은 공개 파일을 연결합니다. 서울대와 서울장애인종합복지관은 게시물에서 첨부파일을 선택합니다. PDF가 브라우저에서 열리면 뷰어의 다운로드 버튼을 이용하세요.
+- [웹·그림·전자책 자료](https://kijung4290.github.io/ai-guide-compare/#view=library&format=web)는 해당 판의 원문 페이지로 연결합니다. 이전 판의 PDF로 대체하거나 웹 화면을 PDF로 변환하지 않았습니다.
+
+## 사회복지 현장 자료와 양식
+
+- [서울장애인종합복지관](https://seoulcbid.or.kr/bbs/board.php?bo_table=nshare&wr_id=48)의 5장 22조와 별표를 확인했습니다. [온라인 자가점검표](https://aiscrc.netlify.app/)와 [직원 교육 사례](https://scrcaiguide.netlify.app/#cases)는 기관이 안내한 서비스로 연결합니다.
+- [서울특별시사회복지사협회 정책토론회 자료집](https://ai-ethics-guide-2026.vercel.app/book/)은 초안입니다. 본문 46–70쪽과 79쪽 현장 적용 메모를 반영했습니다. 별지 2·별표 3·부록은 자료집에 없어 양식 목록에서 제외했습니다.
+- [성수종합사회복지관](https://www.seongsuwc.or.kr/main/sub.html?Mode=view&bCate=&boardID=www20&key=&keyfield=&num=2391&page=3) 게시물의 두 번째 이미지에서 헌장을 확인했습니다. [누림센터](https://www.ggnurim.or.kr/main/cop/bbs/selectBoardArticle.do?nttId=83772&bbsId=B002_main)는 전자책 본편과 지원자용 부록을 한 종으로 묶고, 부록 11쪽의 안전 약속 카드를 연결했습니다.
+- [보건복지부 정신건강 목적 생성형 AI 이용 가이드라인](https://eiec.kdi.re.kr/policy/materialView.do?num=287931)은 모든 이용자용과 아동·청소년 및 보호자용 두 종을 구분했습니다. [시민사회를 위한 생성형 AI 가이드](https://guide.jinbo.net/generative-ai/)는 비영리 조직에서 참고할 정책 예시로 표시했습니다.
+- 양식 모음은 직원 점검, 이용자 지원·동의, 기관 규정, 사고 보고, 표시 문구에 쓸 수 있는 서식과 사례를 담았습니다. 같은 원문의 웹 점검표와 온라인 점검 도구도 별도 항목으로 셉니다. 원문을 새로 편집해 배포하지 않으며 이용 조건은 각 카드에서 확인할 수 있습니다.
 
 ## PDF 출처와 이용 조건
 
@@ -31,7 +41,7 @@
 
 별도 빌드 없이 `index.html`을 엽니다. GitHub Pages에서 main 브랜치의 루트를 게시합니다. `data.js`와 `institutions.js`에 기관·자료·비교 주제, `evidence.js`에 추가 근거와 번역본 쪽수, `sources.js`에 발행처 PDF 정보를 관리합니다. 한 주제에서 문서당 한 행을 사용합니다.
 
-저장소에서 `node verify.mjs`를 실행하면 문서 누락과 중복, 인용 쪽수 범위, 비교 대상, 보관 PDF의 크기와 해시를 검사합니다. 발행처 사이트의 변경 여부와 인용 내용의 정확성은 따로 대조해야 합니다.
+복지·돌봄 자료와 비교 근거는 `welfare.js`에, 양식과 작성 예시는 `forms.js`에 있습니다. 저장소에서 `node verify.mjs`를 실행하면 문서 누락과 중복, 양식의 문서 번호와 쪽수 범위, 인용 쪽수, 비교 대상, 보관 PDF의 크기와 해시, 공개 수치를 검사합니다. 발행처 사이트의 변경 여부와 인용 내용의 정확성은 따로 대조해야 합니다.
 
 ## 디자인
 

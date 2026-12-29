@@ -2,7 +2,7 @@ const $ = selector => document.querySelector(selector);
 const icon = (key, size=19) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">${drawings[key]}</svg>`;
 document.querySelectorAll('[data-icon]').forEach(el=>el.replaceWith(document.createRange().createContextualFragment(icon(el.dataset.icon))));
 const main = $('#main'), dialog = $('dialog'), input = $('#query'), results = $('#results');
-const all = Object.keys(groups);
+const all = [...Object.keys(welfareGroups),...Object.keys(groups).filter(id=>!welfareGroups[id])];
 const orgOf = row => guides[row[0]].org;
 const orgs = rows => [...new Set(rows.map(orgOf))];
 const allRows = topics.flatMap(t=>t.rows);
@@ -16,26 +16,27 @@ const locationText = ([id,page]) => {
   return `${file.press?'보도자료':id===108?'영문 PDF':'PDF'} ${page}쪽`;
 };
 const metadata = g=>[g.date,g.country||'한국',g.user,g.source?.press?'보도자료 기준':''].filter(Boolean).join(' · ');
+const badge = g=>g.badge?`<span class="kind ${g.badge==='초안'?'gold':'purple'}">${g.badge}</span> `:'';
 const international=additions.filter(g=>g.country!=='한국').map(g=>g.org);
 const presets={
   '전체 기관':all,
-  '추가 기관':additions.map(g=>g.org),
+  '복지·돌봄': ['scrc','sasw','seongsu','nurim','cj','kohi','mohw','basw','who','civil'],
   '국내':all.filter(id=>!international.includes(id)),
   '해외·국제':international,
-  '복지·돌봄': ['cj','kohi','basw','who']
+  '추가 기관':Object.keys(welfareGroups)
 };
 $('.presets').innerHTML=Object.entries(presets).map(([label,ids])=>`<button data-set="${label}">${label}<span>${ids.length}</span></button>`).join('');
 const external = (url,text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${text} ${icon('out',15)}</a>`;
 const total = n => `<span class="total">${n}</span>`;
 const guideList = Object.keys(guides).sort((a,b)=>guides[b].date.localeCompare(guides[a].date));
-const formats={all:'전체',stored:'직접 다운로드',publisher:'발행처 PDF',web:'웹·그림 자료'};
+const formats={all:'전체',stored:'직접 다운로드',publisher:'발행처 PDF',web:'웹·그림·전자책'};
 const formatOf = g=>g.source?.path?'stored':g.source?'publisher':'web';
 let view, topic, selected, format;
 
 function readState() {
   const p = new URLSearchParams(location.hash.slice(1));
-  view = ['map','library'].includes(p.get('view')) ? p.get('view') : 'compare';
-  format = Object.hasOwn(formats,p.get('format'))?p.get('format'):'all';
+  view = ['map','library','forms'].includes(p.get('view')) ? p.get('view') : 'compare';
+  format = Object.hasOwn(view==='forms'?uses:formats,p.get('format'))?p.get('format'):'all';
   topic = topics.find(t=>t.key===p.get('topic')) || topics[0];
   selected = all.filter(id=>p.get('org')?.split(',').includes(id));
   if (!selected.length) selected = all;
@@ -57,7 +58,7 @@ function record(row) {
   const klass = {제한:'red',주의:'gold',권고:'green',실무:'purple',예시:'purple'}[kind]||'blue';
   return `<button class="record" data-source="${id}">
     ${publisher(orgOf(row))}
-    <span class="description"><span class="line"><span class="kind ${klass}">${kind}</span><b>${title}</b></span><span>${body}</span></span>
+    <span class="description"><span class="line">${badge(guides[id])}<span class="kind ${klass}">${kind}</span><b>${title}</b></span><span>${guides[id].edition?`<b>${guides[id].edition} · </b>`:''}${body}</span></span>
     <span class="source">${locationText(row)} ${icon('next',16)}</span></button>`;
 }
 function comparison() {
@@ -83,7 +84,7 @@ function matrix() {
   return `<section class="panel wide"><div class="heading"><h2>기관별 주제 비교표</h2>${filterButton()}</div>
     <p class="hint">숫자는 이 페이지에서 정리한 문서 수입니다. 숫자를 누르면 해당 근거를, 주제를 누르면 기관별 차이를 볼 수 있습니다.</p>
     <div class="tablebox"><table><thead><tr><th>발행 기관</th>${topics.map(t=>`<th><button data-topic="${t.key}">${icon(t.icon)}${t.name}</button></th>`).join('')}</tr></thead>
-    <tbody>${selected.map(id=>`<tr><th>${publisher(id)}</th>${topics.map(t=>{
+    <tbody>${selected.map(id=>`<tr><th>${publisher(id)}${id==='sasw'?badge(guides[115]):id==='civil'?badge(guides[116]):''}</th>${topics.map(t=>{
       const rows=t.rows.filter(r=>orgOf(r)===id);
       return `<td>${rows.length?`<button class="cell level${rows.length}" data-cell="${t.key}" data-org="${id}" aria-label="${orgName(id)} ${t.name} ${rows.length}건">${rows.length}</button>`:'–'}</td>`;
     }).join('')}</tr>`).join('')}</tbody></table></div>
@@ -102,13 +103,16 @@ function fileInfo(g) {
   const files=g.org==='who' ? [['한국어 번역본',sourceFiles['108ko']],['영문 원본',g.source]] : [[g.source.press?'보도자료':'PDF',g.source]];
   return `<details class="file-info"><summary>파일 정보${g.source.license?' · 이용 조건':''}</summary>
     ${files.map(([name,file])=>`<div>${name} · ${file.pages}쪽 · ${file.bytes.toLocaleString('ko-KR')}바이트
-      ${file.license?' · '+external(file.terms,file.license):' · 이용 조건은 발행처에 문의하세요.'}
+      · ${file.license?external(file.terms,file.license):usage(g)}
       <code>SHA-256 ${file.sha256}</code></div>`).join('')}</details>`;
 }
 function links(g,pages,t) {
   const file=g.source;
-  if(!file) return `<div class="links">${external(g.url,g===guides[8]?'그림 원문 보기':'발행처 웹 원문')}</div>`;
-  const actions=[];
+  const actions=(g.resources||[]).map(([url,label])=>external(url,label));
+  if(!file) {
+    if(g.org==='nurim'&&pages) actions.unshift(external(nurimSupport+'#page/'+pages.match(/\d+/)[0],'부록 근거 보기'));
+    return `<div class="links">${actions.join('')}${external(g.url,g===guides[8]?'그림 원문 보기':'발행처 웹 원문')}</div>`;
+  }
   function local(f,label,position) {
     const name=label+'PDF';
     const jumps=position?position.split(', ').map(range=>external(f.path+'#page='+parseInt(range,10),label+range+'쪽 보기')).join(''):external(f.path,name+' 보기');
@@ -124,8 +128,43 @@ function links(g,pages,t) {
     const dest=file.inline&&pages?file.direct+'#page='+parseInt(pages,10):file.direct;
     actions.push(external(dest,file.inline?'발행처 PDF 열기':file.press?'보도자료 PDF 다운로드':'발행처 PDF 다운로드'));
   }
-  if(g.url!==file.direct) actions.push(external(g.url,g.org==='snu'?'서울대 국문 PDF 자료실':'발행처 바로가기'));
+  if(g.url!==file.direct) actions.push(external(g.url,file.portal||(g.org==='sasw'?'토론회 자료집':'발행처 바로가기')));
   return `<div class="links">${actions.join('')}</div>`;
+}
+function usage(g){
+  if(g.org==='pipc') return '무단 전재 금지 · 인용 시 출처 표시';
+  if(g.source?.license) return external(g.source.terms,g.source.license);
+  return g.source?.usage||'복제·수정·배포 조건은 발행처에 확인하세요.';
+}
+function relatedForms(id) {
+  const count=forms.filter(f=>f.id===Number(id)).length;
+  return count?`<button data-forms="${id}">${icon('checkfile',15)}양식·예시 ${count}건</button>`:'';
+}
+function formCard(f){
+  const g=guides[f.id], file=g.source;
+  const place=f.pages?`PDF ${f.pages}쪽`:f.place;
+  const jump=file?.path||file?.inline;
+  const dest=f.url||(f.anchor?g.url+'#'+f.anchor:
+    jump?(file.path||file.direct)+'#page='+parseInt(f.pages,10):file.direct);
+  const label=f.link||(f.anchor?'웹에서 보기':jump?`${parseInt(f.pages,10)}쪽 열기`:'발행처 PDF 받기');
+  return `<section class="form-card" id="form-${f.key}" tabindex="-1">
+    <div class="form-by">${publisher(g.org)}${badge(g)}</div>
+    <h3>${f.name}</h3>
+    <small class="form-meta">${uses[f.use]} · ${f.type} · ${place}</small>
+    <p>${f.text}</p>
+    <div class="form-bottom"><small>이용 조건 · ${usage(g)}</small>
+      <div class="links">${external(dest,label)}${external(g.url,f.id===114?'PDF 게시물':f.id===115?'토론회 자료집':'발행처 안내')}</div>
+    </div></section>`;
+}
+function formLibrary(){
+  const scope=forms.filter(f=>selected.includes(guides[f.id].org));
+  const items=key=>scope.filter(f=>key==='all'||key===f.use);
+  const list=items(format);
+  return `<section class="panel wide"><div class="heading"><h2>양식 모음 ${total(list.length+'건')}</h2>${filterButton()}</div>
+    <p class="hint">기관이 공개한 양식과 작성 예시를 쓰임별로 모았습니다. PDF는 표지부터 쪽수를 셉니다. 파일이 내려받아지면 표시된 쪽을 펼쳐 보세요.</p>
+    <div class="formats" role="group" aria-label="양식 쓰임">${Object.entries(uses).map(([key,title])=>`<button data-format="${key}" aria-pressed="${format===key}">${title} <span>${items(key).length}</span></button>`).join('')}</div>
+    ${list.length?`<div class="form-grid">${list.map(formCard).join('')}</div>`:'<div class="empty">해당하는 양식이 없습니다.<button class="reset" data-reset>모든 기관과 양식 보기</button></div>'}
+  </section>`;
 }
 function library() {
   const scope=guideList.filter(id=>selected.includes(guides[id].org));
@@ -136,9 +175,9 @@ function library() {
     <div class="formats" role="group" aria-label="자료 제공 방식">${Object.entries(formats).map(([key,title])=>`<button data-format="${key}" aria-pressed="${format===key}">${title} <span>${items(key).length}</span></button>`).join('')}</div>
     ${list.map(id=>{
       const g=guides[id];
-      return `<article data-guide="${id}">${publisher(g.org)}<div><small>${metadata(g)}</small><h3>${g.title}</h3>${g.original?`<small lang="en">${g.original}</small>`:''}
+      return `<article data-guide="${id}">${publisher(g.org)}<div><small>${metadata(g)}</small><h3>${badge(g)}${g.title}</h3>${g.original?`<small lang="en">${g.original}</small>`:''}
       ${sourceNote(g)}
-      <div class="tags">${topics.filter(t=>t.rows.some(r=>r[0]==id)).map(t=>`<button data-jump="${t.key}" data-doc="${id}">${t.name}</button>`).join('')}</div>${fileInfo(g)}</div>${links(g)}</article>`;
+      <div class="tags">${relatedForms(id)}${topics.filter(t=>t.rows.some(r=>r[0]==id)).map(t=>`<button data-jump="${t.key}" data-doc="${id}">${t.name}</button>`).join('')}</div>${fileInfo(g)}</div>${links(g)}</article>`;
     }).join('')||'<div class="empty">선택한 기관에 이 형식의 자료가 없습니다.<button class="reset" data-format="all">모든 형식 보기</button></div>'}</section>`;
 }
 function render() {
@@ -148,8 +187,8 @@ function render() {
   });
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
   main.className='wrap '+view;
-  main.innerHTML=({compare:comparison,map:matrix,library})[view]();
-  document.title=(view==='compare'?topic.name:view==='map'?'비교표':'원문 자료실')+' | AI 가이드맵';
+  main.innerHTML=({compare:comparison,map:matrix,library,forms:formLibrary})[view]();
+  document.title=({compare:topic.name,map:'비교표',forms:'양식 모음',library:'원문 자료실'})[view]+' | AI 가이드맵';
   const active=$('.topic-list [aria-pressed=true]');
   if(active) active.parentNode.scrollLeft=active.offsetLeft-active.parentNode.offsetLeft-8;
 }
@@ -161,10 +200,10 @@ function openBox(title,html){
 function sourceInfo(row,t){
   const [id,,kind,title,body]=row, g=guides[id];
   return `<div class="evidence">${publisher(g.org)}<h3>${title}</h3><p>${body}</p>
-  <div class="citation"><small>${metadata(g)}</small><b>${g.title}</b>
+  <div class="citation"><small>${badge(g)}${metadata(g)}</small><b>${g.title}</b>
   ${g.original?`<small lang="en">${g.original}</small>`:''}
   <strong>${locationText(row)}${row[5]?' · '+row[5]:''}</strong></div>
-  ${g.source?'<small>표지를 1쪽으로 센 PDF 순서입니다. 인쇄된 쪽수와 다를 수 있습니다.</small>':''}${sourceNote(g)}${links(g,row[1],t)}${fileInfo(g)}</div>`;
+  ${g.source?'<small>표지를 1쪽으로 센 PDF 순서입니다. 인쇄된 쪽수와 다를 수 있습니다.</small>':''}${sourceNote(g)}${links(g,row[1],t)}${fileInfo(g)}<div class="tags">${relatedForms(id)}</div></div>`;
 }
 function showFilter(){
   openBox('비교할 기관 선택',`<div class="choices"><label><input type="checkbox" id="every">전체 기관</label>${all.map(id=>`<label><input type="checkbox" value="${id}" ${selected.includes(id)?'checked':''}>${orgName(id)}</label>`).join('')}</div><button class="apply"></button>`);
@@ -185,7 +224,8 @@ function showFilter(){
 function method(){
   openBox('비교 기준과 출처',`<div class="about">
   <h3>어떤 자료를 비교했나요?</h3>
-  <p>2026년 12월 29일 기준으로 발행기관이 공개한 자료 ${guideList.length}종을 확인했습니다. 공동 발행처는 한 묶음으로 셉니다. ‘추가 기관’은 국내 5곳과 해외·국제기관 4곳입니다.</p>
+  <p>2026년 12월 30일 기준 발행기관 ${all.length}곳의 공개 자료 ${guideList.length}종을 확인했습니다. 공동 발행처는 한 묶음으로 셉니다. ‘추가 기관’에는 새로 조사한 국내 6곳이 들어 있습니다.</p>
+  <h3>복지·돌봄 자료와 양식</h3><p>서울특별시사회복지사협회 자료는 정책토론회 초안입니다. 시민사회 정책 모델은 비영리 조직을 위한 참고 사례로 구분했습니다. 양식 모음 ${forms.length}건에는 기관이 공개한 점검표, 안내 문구, 교육 사례도 포함합니다.</p>
   <h3>자료의 범위</h3><p>한국보건복지인재원과 법원행정처는 발간 보도자료에서 확인한 범위만 다룹니다. WHO는 영문판과 국가생명윤리정책원의 한국어 번역본을 대조해 한 종으로 셉니다. 해외 지침의 적용 범위는 지역과 기관별로 다릅니다.</p>
   <h3>원문은 어떻게 받나요?</h3><p>직접 다운로드는 발행처에서 받은 파일을 그대로 제공합니다. 재배포 조건이 불분명하거나 별도 허락이 필요한 자료는 발행처로 연결합니다. 파일별 이용 조건과 확인값은 원문 자료실에서 볼 수 있습니다.</p>
   <h3>공통 원칙과 기관별 차이</h3><p>${topics.length}개 주제로 묶은 ${allRows.length}개 항목은 편집한 요약입니다. 공통 원칙은 각 주제에서 반복되는 취지이며, 차이는 적용 대상·제한 범위·절차 등 각 문서가 강조한 부분입니다. 한 기관만의 규정이라는 뜻은 아닙니다.</p>
@@ -210,11 +250,17 @@ function search(){
   if(!words[0]) return hideResults();
   const alias=Object.values(guides).find(g=>words.includes(g.alias?.toLowerCase()));
   const matches=[];
+  for(const f of forms){
+    const g=guides[f.id];
+    if(alias && g.org!==alias.org) continue;
+    const haystack=['양식 서식',f.name,f.text,f.type,uses[f.use],g.title,orgName(g.org),g.badge,g.alias].join(' ').toLowerCase();
+    if(words.every(w=>haystack.includes(w))) matches.push(`<button data-form="${f.key}">${mark(g.org)}<span>${badge(g)}${f.name}<small>양식 모음 · ${orgName(g.org)}</small></span>${icon('next',15)}</button>`);
+  }
   for(const t of topics) for(const row of t.rows) {
     const g=guides[row[0]];
     if(alias && g.org!==alias.org) continue;
     const haystack=[t.name,t.question,t.common,orgName(g.org),g.title,g.alias,g.original,metadata(g),...row.slice(2)].join(' ').toLowerCase();
-    if(words.every(w=>haystack.includes(w))) matches.push(`<button data-jump="${t.key}" data-doc="${row[0]}">${mark(g.org)}<span>${row[3]}<small>${orgName(g.org)} · ${t.name}</small></span>${icon('next',15)}</button>`);
+    if(words.every(w=>(haystack+' '+(g.badge||'')).includes(w))) matches.push(`<button data-jump="${t.key}" data-doc="${row[0]}">${mark(g.org)}<span>${badge(g)}${row[3]}<small>${orgName(g.org)} · ${t.name}</small></span>${icon('next',15)}</button>`);
   }
   results.innerHTML=`<p>전체 자료에서 검색 · ${matches.length}건</p>`+(matches.join('')||'<div class="empty">다른 단어로 검색해 보세요.</div>');
   input.setAttribute('aria-expanded','true');
@@ -253,6 +299,15 @@ document.addEventListener('click',e=>{
   if('reset' in d)change(view,topic,all);
   if('method' in d||b.id==='method')method();
   if(d.view){change(d.view);window.scrollTo(0,0)}
+  if(d.forms||d.form){
+    if(dialog.open)dialog.close();
+    input.value='';hideResults();
+    const form=forms.find(f=>d.form?f.key===d.form:f.id===Number(d.forms));
+    change('forms',topic,[guides[form.id].org]);
+    const target=document.getElementById('form-'+form.key);
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  }
   if(d.format){change(view,topic,selected,d.format);main.querySelector('[aria-pressed=true][data-format]').focus({preventScroll:true})}
   if(d.topic){
     const oldView=view;

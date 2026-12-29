@@ -103,6 +103,7 @@ const sourceFiles = {
     "direct": "https://www.kmcc.go.kr/download.do?fileSeq=72949"
   },
   "104": {
+    "portal": "서울대 국문 PDF 자료실",
     "pages": 7,
     "bytes": 106736,
     "sha256": "515d38de61eb30ce5068df95686d37d0ed5069cf5949d8db1b7224db952d48eb"
@@ -147,5 +148,38 @@ const sourceFiles = {
     "license": "Open Government Licence v3.0",
     "terms": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
     "direct": "https://assets.publishing.service.gov.uk/media/67a4cdea8259d52732f6adeb/AI_Playbook_for_the_UK_Government__PDF_.pdf"
+  },
+  "114": {
+    "pages": 24,
+    "bytes": 5405369,
+    "sha256": "36b2258f636cae649c497bb0ee0a3972dd7af5b7e04cb1310c91f0c401af9898",
+    "portal": "복지관 PDF 게시물"
+  },
+  "115": {
+    "pages": 80,
+    "bytes": 3952166,
+    "sha256": "726e727b3acb488125dfbbd00f753ae4574ca6d5f8405c7957e5b2000fe74374",
+    "direct": "https://ai-ethics-guide-2026.vercel.app/book/2026-ai-ethics-forum.pdf",
+    "inline": true
+  },
+  "116": {
+    "pages": 104,
+    "bytes": 1437216,
+    "sha256": "5634d159600be4bf2383e278491e627c4da045c5ef8b26ff853470b9baa3725e",
+    "direct": "https://guide.jinbo.net/generative-ai/wp-content/uploads/sites/10/2025/12/시민사회를-위한-생성현-AI가이드.pdf",
+    "inline": true,
+    "usage": "별도 표시가 없으면 정보공유라이선스 2.0 허용 적용 (2쪽)"
+  },
+  "118": {
+    "pages": 21,
+    "bytes": 1533476,
+    "sha256": "0c269b06931eda68f2d38fa30e361b0d33826c8afa1a09a90f9fbccc776896e8",
+    "direct": "https://eiec.kdi.re.kr/policy/callDownload.do?num=287931&filenum=2"
+  },
+  "119": {
+    "pages": 17,
+    "bytes": 1412776,
+    "sha256": "9b79bb7786f0d40a30641b24c4e188182ecc7efafa7acb92a2362add93ea8321",
+    "direct": "https://eiec.kdi.re.kr/policy/callDownload.do?num=287931&filenum=3"
   }
 };

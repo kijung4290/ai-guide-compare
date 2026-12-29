@@ -333,3 +333,40 @@ article .links>.edition{width:100%}
   .links a{padding:10px;font-size:13px}
 }
 @media print{.formats,.file-info{display:none}}
+
+/* 양식은 기관과 쓰임을 먼저 확인하고 원문으로 이동합니다. */
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:4px 0 14px}
+.form-card{display:flex;flex-direction:column;min-width:0;padding:21px 22px;border:1px solid #dce6f3;border-radius:19px;background:linear-gradient(150deg,#f7faff,#fff 70%);box-shadow:0 4px 10px #385e9d09}
+.form-card:focus{outline:3px solid #4484e8;outline-offset:1px}
+.form-by{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.form-by .publisher{font-size:15px;line-height:1.45}
+.form-card h3{margin:17px 0 6px;font-size:20px;line-height:1.33}
+.form-meta{font-weight:650;color:#235ea6}
+.form-card p{font-size:15px;line-height:1.6;margin:11px 0 18px;color:#435573}
+.form-bottom{margin-top:auto;border-top:1px solid #e4ebf6;padding-top:12px}
+.form-bottom small{display:block;font-size:13px}
+.form-bottom small a{color:#215aaf;text-decoration:underline}
+.form-bottom .links{margin-top:12px}
+.form-bottom .links a:first-child,.tags [data-forms]{background:#205fcb;color:white}
+.form-bottom .links a:first-child:hover,.tags [data-forms]:hover{background:#164d9f}
+.evidence .tags:not(:empty){margin-top:14px}
+th .kind{display:inline-block;margin-top:5px}
+article h3 .kind{vertical-align:middle}
+@media(min-width:941px) and (max-width:1080px){nav{gap:17px}nav button{font-size:15px}}
+@media(min-width:731px) and (max-width:875px){nav{gap:14px}nav button{font-size:14px}nav svg{display:none}}
+@media(max-width:730px){
+  .form-grid{grid-template-columns:1fr;gap:13px}
+  .form-card{padding:16px}
+  .form-card h3{font-size:18px}
+  .form-by .publisher{font-size:14px}
+  nav button{font-size:14px;gap:4px}
+  .line{flex-wrap:wrap}
+}
+@media(max-width:480px){
+  nav button svg{display:none}
+  .formats{gap:5px}
+  .formats button{gap:5px;font-size:13px;padding:8px}
+  .form-bottom .links a{font-size:13px;padding:9px}
+  .form-meta{font-size:13px}
+}
+@media print{.form-card{break-inside:avoid;box-shadow:none}.form-grid{display:block}.form-card+.form-card{margin-top:12px}}
