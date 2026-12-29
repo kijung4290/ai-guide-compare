@@ -9,9 +9,13 @@ const allRows = topics.flatMap(t=>t.rows);
 const orgName = id => groups[id][0];
 const mark = id => `<span class="mark" style="--org:${groups[id][2]}">${icon(groups[id][1],21)}</span>`;
 const publisher = id => `<span class="publisher">${mark(id)}<b>${orgName(id)}</b></span>`;
-const isPdf = g=>g.viewer || g.pdf || g.paper;
-const locationText = ([id,page]) => isPdf(guides[id]) ? `PDF ${page}쪽` : page;
-const metadata = g=>[g.date,g.country||'한국',g.user,g.summary?'발행기관 요약':''].filter(Boolean).join(' · ');
+for (const [id,g] of Object.entries(guides)) g.source=sourceFiles[id];
+const locationText = ([id,page]) => {
+  const file=sourceFiles[id];
+  if (!file) return page;
+  return `${file.press?'보도자료':id===108?'영문 PDF':'PDF'} ${page}쪽`;
+};
+const metadata = g=>[g.date,g.country||'한국',g.user,g.source?.press?'보도자료 기준':''].filter(Boolean).join(' · ');
 const international=additions.filter(g=>g.country!=='한국').map(g=>g.org);
 const presets={
   '전체 기관':all,
@@ -24,18 +28,22 @@ $('.presets').innerHTML=Object.entries(presets).map(([label,ids])=>`<button data
 const external = (url,text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${text} ${icon('out',15)}</a>`;
 const total = n => `<span class="total">${n}</span>`;
 const guideList = Object.keys(guides).sort((a,b)=>guides[b].date.localeCompare(guides[a].date));
-let view, topic, selected;
+const formats={all:'전체',stored:'직접 다운로드',publisher:'발행처 PDF',web:'웹·그림 자료'};
+const formatOf = g=>g.source?.path?'stored':g.source?'publisher':'web';
+let view, topic, selected, format;
 
 function readState() {
   const p = new URLSearchParams(location.hash.slice(1));
   view = ['map','library'].includes(p.get('view')) ? p.get('view') : 'compare';
+  format = Object.hasOwn(formats,p.get('format'))?p.get('format'):'all';
   topic = topics.find(t=>t.key===p.get('topic')) || topics[0];
   selected = all.filter(id=>p.get('org')?.split(',').includes(id));
   if (!selected.length) selected = all;
 }
-function change(newView, newTopic=topic, ids=selected) {
+function change(newView, newTopic=topic, ids=selected, newFormat='all') {
   view=newView; topic=newTopic; selected=ids;
-  const hash = '#view='+view+'&topic='+topic.key+(ids.length===all.length?'':'&org='+ids.join(','));
+  format=newFormat;
+  const hash = '#view='+view+'&topic='+topic.key+(ids.length===all.length?'':'&org='+ids.join(','))+(format==='all'?'':'&format='+format);
   if (hash!==location.hash) history.pushState(null,'',hash);
   render();
 }
@@ -79,35 +87,61 @@ function matrix() {
       const rows=t.rows.filter(r=>orgOf(r)===id);
       return `<td>${rows.length?`<button class="cell level${rows.length}" data-cell="${t.key}" data-org="${id}" aria-label="${orgName(id)} ${t.name} ${rows.length}건">${rows.length}</button>`:'–'}</td>`;
     }).join('')}</tr>`).join('')}</tbody></table></div>
-    <p class="hint">– 표시는 이번 비교에서 다루지 않은 항목입니다. 해당 기관의 허용 여부를 의미하지 않습니다.</p></section>`;
+    <p class="hint">– 표시는 확인한 자료에서 이 주제의 근거를 따로 싣지 않은 칸입니다. 기관의 허용·금지 여부를 뜻하지 않습니다. 한국보건복지인재원과 법원행정처는 보도자료 범위만 다룹니다.</p></section>`;
 }
-function links(g, pages) {
-  let viewer='';
-  if(g.viewer){
-    viewer=pages?pages.split(', ').map(range=>{
-      const page=parseInt(range,10);
-      return external(g.viewer.replace('#viewer','?page='+page+'#viewer'),'PDF '+page+'쪽 열기');
-    }).join(''):external(g.viewer,'PDF 원문 보기');
+const translationUrl='https://nibp.kr/board/post?bbsOid=30&bbsPstOid=10273911&menuCd=BOARD30';
+const downloadIcon='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>';
+function sourceNote(g) {
+  const notes=[g.summary||g.note];
+  if(g.org==='pipc') notes.push('안내서 무단 전재 금지 · 인용 시 출처 표시');
+  if(g.source?.inline) notes.push('PDF를 연 뒤 브라우저의 다운로드 버튼으로 저장하세요.');
+  if(['nhs','au','nih'].includes(g.org)) notes.push('접속 시 브라우저 확인 절차가 있을 수 있습니다.');
+  if(g.org==='ca') notes.push('발행처 접속이 지연될 수 있습니다.');
+  return notes.filter(Boolean).map(n=>`<small class="note">${n}</small>`).join('');
+}
+function fileInfo(g) {
+  if(!g.source) return '';
+  const files=g.org==='who' ? [['한국어 번역본',sourceFiles['108ko']],['영문 원본',g.source]] : [[g.source.press?'보도자료':'PDF',g.source]];
+  return `<details class="file-info"><summary>파일 정보${g.source.license?' · 이용 조건':''}</summary>
+    ${files.map(([name,file])=>`<div>${name} · ${file.pages}쪽 · ${file.bytes.toLocaleString('ko-KR')}바이트
+      ${file.license?' · '+external(file.terms,file.license):' · 이용 조건은 발행처에 문의하세요.'}
+      <code>SHA-256 ${file.sha256}</code></div>`).join('')}</details>`;
+}
+function links(g,pages,t) {
+  const file=g.source;
+  if(!file) return `<div class="links">${external(g.url,g===guides[8]?'그림 원문 보기':'발행처 웹 원문')}</div>`;
+  const actions=[];
+  function local(f,label,position) {
+    const name=label+'PDF';
+    const jumps=position?position.split(', ').map(range=>external(f.path+'#page='+parseInt(range,10),label+range+'쪽 보기')).join(''):external(f.path,name+' 보기');
+    actions.push(`<div class="edition"><a href="${f.path}" download aria-label="${g.title} ${name} 다운로드">${downloadIcon}${name} 다운로드</a>${jumps}</div>`);
   }
-  if(g.pdf){
-    viewer=pages?pages.split(', ').map(range=>{
-      const page=parseInt(range,10);
-      return external(g.pdf+'#page='+page,'PDF '+page+'쪽 열기');
-    }).join(''):external(g.pdf,'PDF 원문 보기');
+  if (g.org==='who') {
+    local(sourceFiles['108ko'],'한국어 ',t?translatedPages[t.key]||pages:null);
+    local(file,'영문 ',pages);
+    actions.push(external(translationUrl,'번역본 발행처'));
+  } else if(file.path) {
+    local(file,file.press?'보도자료 ':'',pages);
+  } else if(file.direct) {
+    const dest=file.inline&&pages?file.direct+'#page='+parseInt(pages,10):file.direct;
+    actions.push(external(dest,file.inline?'발행처 PDF 열기':file.press?'보도자료 PDF 다운로드':'발행처 PDF 다운로드'));
   }
-  const official=g.url===g.pdf?'':external(g.url,g.summary?'발행기관 안내':'발행처 바로가기');
-  const notice=['nhs','au','nih'].includes(g.org)?'<small>접속 시 브라우저 확인 절차가 있을 수 있습니다.</small>':'';
-  return `<div class="links">${official}${viewer}${g.full?external(g.full,'지침 전문 보기'):''}${notice}</div>`;
+  if(g.url!==file.direct) actions.push(external(g.url,g.org==='snu'?'서울대 국문 PDF 자료실':'발행처 바로가기'));
+  return `<div class="links">${actions.join('')}</div>`;
 }
 function library() {
-  const list=guideList.filter(id=>selected.includes(guides[id].org));
+  const scope=guideList.filter(id=>selected.includes(guides[id].org));
+  const items=key=>scope.filter(id=>key==='all'||key===formatOf(guides[id]));
+  const list=items(format);
   return `<section class="panel wide"><div class="heading"><h2>원문 자료실 ${total(list.length+'종')}</h2>${filterButton()}</div>
-    <p class="hint">제정·발행 또는 웹페이지 게시·갱신 월을 표시합니다. 해외 지침은 각 지역과 기관의 적용 대상을 확인하세요.</p>
+    <p class="hint">직접 다운로드는 발행처에서 받은 원본 파일입니다. 다른 PDF는 발행처에서 받을 수 있습니다. 한국보건복지인재원과 법원행정처는 보도자료만 제공하며, WHO는 두 언어판을 한 종으로 셉니다.</p>
+    <div class="formats" role="group" aria-label="자료 제공 방식">${Object.entries(formats).map(([key,title])=>`<button data-format="${key}" aria-pressed="${format===key}">${title} <span>${items(key).length}</span></button>`).join('')}</div>
     ${list.map(id=>{
       const g=guides[id];
-      return `<article>${publisher(g.org)}<div><small>${metadata(g)}</small><h3>${g.title}</h3>${g.original?`<small lang="en">${g.original}</small>`:''}
-      <div class="tags">${topics.filter(t=>t.rows.some(r=>r[0]==id)).map(t=>`<button data-jump="${t.key}" data-doc="${id}">${t.name}</button>`).join('')}</div></div>${links(g)}</article>`;
-    }).join('')}</section>`;
+      return `<article data-guide="${id}">${publisher(g.org)}<div><small>${metadata(g)}</small><h3>${g.title}</h3>${g.original?`<small lang="en">${g.original}</small>`:''}
+      ${sourceNote(g)}
+      <div class="tags">${topics.filter(t=>t.rows.some(r=>r[0]==id)).map(t=>`<button data-jump="${t.key}" data-doc="${id}">${t.name}</button>`).join('')}</div>${fileInfo(g)}</div>${links(g)}</article>`;
+    }).join('')||'<div class="empty">선택한 기관에 이 형식의 자료가 없습니다.<button class="reset" data-format="all">모든 형식 보기</button></div>'}</section>`;
 }
 function render() {
   document.querySelectorAll('[data-set]').forEach(button=>{
@@ -132,8 +166,7 @@ function sourceInfo(row,t){
   <div class="citation"><small>${metadata(g)}</small><b>${g.title}</b>
   ${g.original?`<small lang="en">${g.original}</small>`:''}
   <strong>${locationText(row)}${row[5]?' · '+row[5]:''}</strong></div>
-  ${g.summary||g.note?`<small>${g.summary||g.note}</small>`:''}
-  ${isPdf(g)?'<small>표지를 1쪽으로 센 PDF 순서입니다. 인쇄된 쪽수와 다를 수 있습니다.</small>':''}${links(g,row[1])}</div>`;
+  ${g.source?'<small>표지를 1쪽으로 센 PDF 순서입니다. 인쇄된 쪽수와 다를 수 있습니다.</small>':''}${sourceNote(g)}${links(g,row[1],t)}${fileInfo(g)}</div>`;
 }
 function showFilter(){
   openBox('비교할 기관 선택',`<div class="choices"><label><input type="checkbox" id="every">전체 기관</label>${all.map(id=>`<label><input type="checkbox" value="${id}" ${selected.includes(id)?'checked':''}>${orgName(id)}</label>`).join('')}</div><button class="apply"></button>`);
@@ -154,8 +187,9 @@ function showFilter(){
 function method(){
   openBox('비교 기준과 출처',`<div class="about">
   <h3>어떤 자료를 비교했나요?</h3>
-  <p>2026년 12월 29일 기준, ${external('https://guides.modernweblabs.com/','모던웹연구소 공공 AI 가이드 라이브러리')}에서 고른 11종과 별도로 조사한 15종을 다룹니다. 공동 발행처는 한 묶음으로 셉니다. ‘추가 기관’은 이번에 더한 국내 5곳과 해외·국제기관 8곳입니다.</p>
-  <h3>자료의 범위</h3><p>한국보건복지인재원·법원행정처·WHO는 발행기관이 공개한 설명에서 확인된 내용만 반영했습니다. 해외 지침은 각 지역과 발행기관의 기준이며 한국에서의 의무를 뜻하지 않습니다.</p>
+  <p>2026년 12월 29일 기준으로 발행기관이 공개한 자료 ${guideList.length}종을 확인했습니다. 공동 발행처는 한 묶음으로 셉니다. ‘추가 기관’은 국내 5곳과 해외·국제기관 8곳입니다.</p>
+  <h3>자료의 범위</h3><p>한국보건복지인재원과 법원행정처는 발간 보도자료에서 확인한 범위만 다룹니다. WHO는 영문판과 국가생명윤리정책원의 한국어 번역본을 대조해 한 종으로 셉니다. 해외 지침의 적용 범위는 지역과 기관별로 다릅니다.</p>
+  <h3>원문은 어떻게 받나요?</h3><p>직접 다운로드는 발행처에서 받은 파일을 그대로 제공합니다. 재배포 조건이 불분명하거나 별도 허락이 필요한 자료는 발행처로 연결합니다. 파일별 이용 조건과 확인값은 원문 자료실에서 볼 수 있습니다.</p>
   <h3>공통 원칙과 기관별 차이</h3><p>${topics.length}개 주제로 묶은 ${allRows.length}개 항목은 편집한 요약입니다. 공통 원칙은 각 주제에서 반복되는 취지이며, 차이는 적용 대상·제한 범위·절차 등 각 문서가 강조한 부분입니다. 한 기관만의 규정이라는 뜻은 아닙니다.</p>
   <h3>표시를 읽는 법</h3><p>제한은 하지 말라는 내용, 주의는 위험 안내, 권고는 권장하는 행동입니다. 원칙과 지침은 판단 기준과 절차를, 실무와 예시는 활용 방법을 뜻합니다. 편집상 분류이며 법적 구속력을 평가하지 않습니다.</p>
   <h3>근거 확인</h3><p>PDF 쪽수는 표지부터 셉니다. 그림과 웹 자료는 항목명을 표시합니다. 실제 적용 전 발행처의 개정본과 내부 규정을 확인하세요.</p>
@@ -176,9 +210,11 @@ function hideResults(){
 function search(){
   const words=input.value.toLowerCase().trim().split(/\s+/);
   if(!words[0]) return hideResults();
+  const alias=Object.values(guides).find(g=>words.includes(g.alias?.toLowerCase()));
   const matches=[];
   for(const t of topics) for(const row of t.rows) {
     const g=guides[row[0]];
+    if(alias && g.org!==alias.org) continue;
     const haystack=[t.name,t.question,t.common,orgName(g.org),g.title,g.alias,g.original,metadata(g),...row.slice(2)].join(' ').toLowerCase();
     if(words.every(w=>haystack.includes(w))) matches.push(`<button data-jump="${t.key}" data-doc="${row[0]}">${mark(g.org)}<span>${row[3]}<small>${orgName(g.org)} · ${t.name}</small></span>${icon('next',15)}</button>`);
   }
@@ -219,6 +255,7 @@ document.addEventListener('click',e=>{
   if('reset' in d)change(view,topic,all);
   if('method' in d||b.id==='method')method();
   if(d.view){change(d.view);window.scrollTo(0,0)}
+  if(d.format){change(view,topic,selected,d.format);main.querySelector('[aria-pressed=true][data-format]').focus({preventScroll:true})}
   if(d.topic){
     const oldView=view;
     change('compare',topics.find(t=>t.key===d.topic));

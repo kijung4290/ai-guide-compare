@@ -302,3 +302,34 @@ th button{font-size:14px}
   thead th{position:static}
   tr{break-inside:avoid}
 }
+
+/* 원문을 받을 수 있는 곳과 언어판을 구별합니다. */
+.formats,.edition{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.formats{margin:0 0 18px}
+.formats button{border-radius:11px;padding:10px 14px;font-size:14px;color:#42577b;background:#f1f5fb}
+.formats button[aria-pressed=true],.links a[download]{background:#205fcb;color:white}
+.links a[download]:hover{background:#174da7}
+.formats button:hover{box-shadow:0 0 0 2px #a0c4ff}
+.file-info{color:#526784;font-size:13px;margin-top:13px;line-height:1.55}
+.file-info summary{cursor:pointer;width:fit-content;font-weight:650}
+.file-info a{color:#205fcb;text-decoration:underline}
+.file-info div{padding:10px 12px;background:#f5f8fc;border-radius:9px;margin-top:6px}
+.file-info code{display:block;overflow-wrap:anywhere;font-size:12px;margin-top:5px}
+.note{display:block;margin:6px 0 10px}
+article .links>.edition{width:100%}
+@media(min-width:731px){
+  article .links,.edition{justify-content:flex-end}
+  article .links{max-width:205px;margin-left:auto}
+  dialog .edition{justify-content:flex-start}
+  article .edition>a:not([download]){background:transparent;padding:7px 10px}
+  article .edition>a[download]{justify-content:center;width:100%}
+}
+@media(min-width:941px){
+  article{grid-template-columns:21% minmax(0,1fr) 199px}
+}
+@media(max-width:730px){
+  article .links{justify-content:flex-start}
+  .formats button{font-size:13px;padding:9px 11px}
+  .links a{padding:10px;font-size:13px}
+}
+@media print{.formats,.file-info{display:none}}

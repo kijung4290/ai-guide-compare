@@ -56,104 +56,91 @@ const guides = {
     "date": "2026.05",
     "user": "일반 이용자",
     "title": "생성형 AI 서비스 이용자를 위한 개인정보 보호 가이드",
-    "url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12084",
-    "viewer": "https://guides.modernweblabs.com/docs/pipc-genai-user-2026-05#viewer"
+    "url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12084"
   },
   "4": {
     "org": "pipc",
     "date": "2026.12",
     "user": "에이전트 개발·운영자",
     "title": "에이전틱 AI 개인정보 처리 안내서",
-    "url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12762",
-    "viewer": "https://guides.modernweblabs.com/docs/pipc-agentic-2026-12#viewer"
+    "url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS074&mCode=C020010000&nttId=12762"
   },
   "11": {
     "org": "pipc",
     "date": "2026.07",
     "user": "공공 AI 도입 담당자",
     "title": "공공 AX 프라이버시 보호 안내서",
-    "url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS217&mCode=G010030000&nttId=12436",
-    "viewer": "https://guides.modernweblabs.com/docs/pipc-public-ax-2026-07#viewer"
+    "url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS217&mCode=G010030000&nttId=12436"
   },
   "8": {
     "org": "cj",
     "date": "2026.11",
     "user": "사회복지 실무자",
     "title": "사회복지 AI 실무 활용 가이드",
-    "url": "https://www.cjwf.or.kr/home/sub.php?menukey=302&mod=view&no=1093664",
-    "viewer": ""
+    "url": "https://www.cjwf.or.kr/home/sub.php?menukey=302&mod=view&no=1093664"
   },
   "88": {
     "org": "cj",
     "date": "2026.11",
     "user": "사회복지 실무자",
     "title": "생성형 AI 보안설정 및 안전 활용 가이드",
-    "url": "https://www.cjwf.or.kr/home/sub.php?menukey=302&mod=view&no=1093458",
-    "viewer": ""
+    "url": "https://www.cjwf.or.kr/home/sub.php?menukey=302&mod=view&no=1093458"
   },
   "5": {
     "org": "moe",
     "date": "2026.12",
     "user": "학교 교원",
     "title": "학교에서의 안전한 생성형 AI 활용 가이드(교사용)",
-    "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=108191&lev=0&statusYN=W&page=1&s=moe&m=020402&opType=N",
-    "viewer": "https://guides.modernweblabs.com/docs/moe-school-ai-teacher-2026-12#viewer"
+    "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=108191&lev=0&statusYN=W&page=1&s=moe&m=020402&opType=N"
   },
   "26": {
     "org": "goe",
     "date": "2025.02",
     "user": "학교 교원",
     "title": "생성형 인공지능 활용교육 가이드라인(교사용)",
-    "url": "https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=10961&nttSn=1056901",
-    "viewer": "https://guides.modernweblabs.com/docs/goe-teacher-2025-02#viewer"
+    "url": "https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=10961&nttSn=1056901"
   },
   "1": {
     "org": "seoul",
     "date": "2026.12",
     "user": "데이터 분석 실무자",
     "title": "서울시 데이터·AI 실무 길라잡이",
-    "url": "https://data.seoul.go.kr/dataList/OA-23140/F/1/datasetView.do",
-    "viewer": "https://guides.modernweblabs.com/docs/seoul-data-ai-2026-12#viewer"
+    "url": "https://data.seoul.go.kr/dataList/OA-23140/F/1/datasetView.do"
   },
   "17": {
     "org": "nis",
     "date": "2025.12",
     "user": "국가·공공기관",
     "title": "국가·공공기관 AI보안 가이드북",
-    "url": "https://www.nis.go.kr/AF/1_7_7_1.do",
-    "viewer": "https://guides.modernweblabs.com/docs/nis-ai-security-2025-12#viewer"
+    "url": "https://www.nis.go.kr/AF/1_7_7_1.do"
   },
   "25": {
     "org": "mpm",
     "date": "2025.03",
     "user": "공무원",
     "title": "인사혁신처 인공지능(AI) 활용 가이드",
-    "url": "https://www.mpm.go.kr/mpm/comm/pblcateList/?boardId=bbs_0000000000000036&mode=view&cntId=920",
-    "viewer": "https://guides.modernweblabs.com/docs/mpm-ai-work-2025-03#viewer"
+    "url": "https://www.mpm.go.kr/mpm/comm/pblcateList/?boardId=bbs_0000000000000036&mode=view&cntId=920"
   },
   "13": {
     "org": "fsc",
     "date": "2026.06",
     "user": "금융회사 등",
     "title": "금융분야 인공지능 가이드라인",
-    "url": "https://www.fsc.go.kr/no010101/87142",
-    "viewer": "https://guides.modernweblabs.com/docs/fsc-ai-guideline-2026-06#viewer"
+    "url": "https://www.fsc.go.kr/no010101/87142"
   },
   "23": {
     "org": "copy",
     "date": "2025.06",
     "user": "창작자·이용자",
     "title": "생성형 인공지능 결과물에 의한 저작권 분쟁 예방 안내서",
-    "url": "https://www.copyright.or.kr/gov/nuri/view.do?brdctsno=54252",
-    "viewer": "https://guides.modernweblabs.com/docs/kcc-dispute-2025-06#viewer"
+    "url": "https://www.copyright.or.kr/gov/nuri/view.do?brdctsno=54252"
   },
   "90": {
     "org": "ky",
     "date": "2026.09",
     "user": "교수자·학습자",
     "title": "건양대학교 생성형 AI 활용 가이드라인",
-    "url": "https://www.konyang.ac.kr/html/kor/KYU_AI.html",
-    "viewer": ""
+    "url": "https://www.konyang.ac.kr/html/kor/KYU_AI.html"
   }
 };
 
@@ -161,7 +148,7 @@ const guides = {
 const topics = [
   {
     key:'privacy', icon:'lock', name:'개인정보 입력', question:'개인정보를 AI에 입력해도 될까요?',
-    common:'개인을 알아볼 수 있는 정보는 외부 AI에 그대로 입력하지 않습니다. 이름을 지운 뒤에도 다른 단서로 누군지 알 수 있는지 살펴보세요.',
+    common:'개인정보를 입력하기 전에 허용된 도구와 처리 조건을 확인하고 필요한 정보만 사용합니다. 이름을 지운 뒤에도 다른 단서로 누군지 알 수 있는지 살펴보세요.',
     rows:[
       [15,'7, 11–12','주의','직접 식별 정보와 대화 속 단서','주민등록번호·계좌번호·인증코드는 입력하지 않습니다. 고객이나 거래처 정보도 근거 없이 외부로 전달될 수 있습니다.'],
       [8,'하단 주의사항','제한','상담·사례기록 원문 제외','상담 기록과 이용자 정보를 원문 그대로 넣지 않습니다. 기관이 승인한 환경에서 개인을 알아볼 수 없도록 처리합니다.'],
@@ -176,7 +163,7 @@ const topics = [
     key:'internal',icon:'folder',name:'내부자료 보호',question:'업무 문서를 어디까지 올릴 수 있을까요?',
     common:'업무 자료를 넣기 전에 공개 범위와 사용 환경을 확인합니다. 각 기관이 제한하는 자료와 허용한 도구의 범위가 다릅니다.',
     rows:[
-      [88,'공통 보안 수칙','제한','기관 내부 문서 입력 금지','가이드에 소개된 AI 도구에는 기관 내부 문서와 개인정보, 민감정보를 입력하지 않도록 명시합니다.'],
+      [88,'5','제한','비공개 자료 입력 금지','안전 이용 수칙은 비공개 정보와 개인정보 등 민감한 내용을 입력하지 않도록 명시합니다.'],
       [15,'12–13','권고','조직 정책과 반출 절차 확인','승인된 계정·도메인인지 확인하고 필요한 반출 승인을 받습니다. 학습 등 다른 목적의 사용을 제한하는 기업용 계약도 고려합니다.'],
       [1,'55','제한','분석 환경에 따라 자료 구분','비공개 데이터는 외부 AI 입력에서 제외합니다. 서울시 내부 플랫폼에서는 외부로 데이터를 옮기지 않고 분석할 수 있습니다.'],
       [17,'59, 93','지침','상용 AI 연동 구간의 통제','내부 업무와 연동할 때 공개 가능한 데이터로 한정하고 입출력 필터링, 이용 기록 점검과 이상행위 대응 체계를 갖춥니다.'],
@@ -190,7 +177,7 @@ const topics = [
     rows:[
       [15,'6–9','권고','이용자가 학습 활용 여부 선택','서비스별 학습 정책을 확인하고 원치 않으면 설정에서 제한합니다. 대화를 지워도 모든 시스템에서 즉시 사라진다고 보기는 어렵습니다.'],
       [26,'58–59','지침','교사·관리자 계정의 기본 설정','기록과 학습 기능을 끄고 주기적으로 확인합니다. 필요한 기록은 익명 처리한 뒤 로컬 서버나 암호화된 장치에 보관합니다.'],
-      [88,'보안설정 방법','권고','서비스별 설정을 주기적으로 재확인','도구별 데이터 제어·활동 저장·모델 개선 항목을 끄도록 안내합니다. 공용 PC에서는 사용 후 로그아웃합니다.'],
+      [88,'1–3, 5','권고','도구별 대화 이력과 학습 기능 끄기','도구별 설정 화면을 예로 들어 대화 이력과 학습 기능을 끄는 방법을 안내합니다.'],
       [17,'99','권고','상용 서비스의 개인화 설정 점검','챗GPT의 학습 차단 설정과 함께 개인 맞춤 설정에 기관이나 개인을 드러내는 정보가 들어가는지 살핍니다.'],
       [11,'19, 23','예시','기관이 정하는 기록 보존 범위','운영자는 저장 위치와 기간을 관리합니다. 기록을 목적별로 분리하고 학습 재사용을 제한하는 방안을 제시합니다.']
     ]
@@ -250,8 +237,8 @@ const topics = [
     ]
   },
   {
-    key:'incident',icon:'alert',name:'사고 대응',question:'정보 노출이나 오작동이 생기면 어떻게 할까요?',
-    common:'우선 추가 노출이나 피해를 막고 상황에 맞는 절차를 따릅니다. 어떤 증거를 남기는지는 사고 유형에 따라 달라집니다.',
+    key:'incident',icon:'alert',name:'사고·위반 대응',question:'정보 노출이나 오류, 규정 위반이 의심될 때 어떻게 대응할까요?',
+    common:'피해가 커지지 않도록 조치하고 사실관계를 확인합니다. 정보 유출, 출력 오류, 학습·연구 윤리 위반에 따라 신고·소명·정정 절차가 달라집니다.',
     rows:[
       [15,'14–15','권고','답변에 개인정보가 노출된 경우','공유를 멈추고 신고에 필요한 화면을 확보합니다. 해당 기록을 지우고 불필요한 연동 권한을 회수한 뒤 사업자에게 조치를 요청합니다.'],
       [5,'39–40','지침','학생 보호와 유해 영상 재유포 방지','학교 매뉴얼과 담당 부서 절차를 우선합니다. 계정·주소·시각·정황은 메모하되 학생과 교사는 유해 사진이나 영상 자체를 저장하거나 전송하지 않습니다.'],
@@ -264,7 +251,7 @@ const topics = [
 // 두 자료가 모두 표시될 때 함께 읽으면 좋은 차이를 안내합니다.
 const contrasts = {
   privacy:[26,5,'경기도교육청은 수업 사례에서 이름을 바꾸는 방법을 보여줍니다. 교육부는 한 걸음 더 나아가, 학년이나 가족관계로 학생이 드러난다면 사례 자체를 일반화하도록 안내합니다.'],
-  internal:[15,88,'개인정보보호위원회는 서비스와 조직 정책에 따라 반출 가능 여부를 확인하게 합니다. 청주복지재단의 보안 수칙은 소개한 도구에 기관 내부 문서를 넣지 않도록 선을 긋습니다.'],
+  internal:[15,88,'개인정보보호위원회는 서비스와 조직 정책에 따라 반출 가능 여부를 확인하게 합니다. 청주복지재단의 보안 수칙은 비공개 자료를 입력 대상에서 제외합니다.'],
   history:[15,26,'개인정보보호위원회는 학습 활용을 원하지 않는 이용자에게 설정 방법을 안내합니다. 경기도교육청은 교사와 관리자의 계정에서 기록과 학습을 미리 꺼 두는 방식을 제시합니다.'],
   facts:[8,90,'청주복지재단은 정책을 지금 이 대상에게 적용할 수 있는지 확인합니다. 건양대는 논문과 인용문이 실제로 존재하는지부터 확인하도록 합니다.'],
   rights:[5,23,'교육부는 수업 자료를 외부 서비스에 올리는 단계에 주의를 줍니다. 한국저작권위원회는 완성된 결과물로 광고하거나 수익을 낼 때 약관과 제3자의 권리를 확인하도록 합니다.'],
