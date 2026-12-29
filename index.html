@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>기관별 AI 가이드 비교 | AI 가이드맵</title>
+  <meta name="description" content="복지·행정·교육·금융 분야 AI 가이드 13종의 공통 원칙과 기관별 차이를 9개 주제로 비교하고 근거를 확인하세요.">
+  <link rel="icon" href="icon-document.png">
+  <link rel="preload" as="font" href="PretendardVariable.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="clay.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="clay.js"></script>
+  <script defer src="icons.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="pj">
+  <a class="skip" href="#main">본문으로 이동</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./"><span class="logo"></span>AI 가이드맵</a>
+      <nav aria-label="메인 메뉴">
+        <button data-view="compare"><i data-icon="compare"></i>조항별 비교</button>
+        <button data-view="map"><i data-icon="matrix"></i>비교표</button>
+        <button data-view="library"><i data-icon="lib"></i>원문 자료실</button>
+      </nav>
+      <div class="tools"><button class="raised" id="print" title="인쇄" aria-label="인쇄"><i data-icon="print"></i></button>
+        <button class="raised" id="share" aria-label="현재 화면 링크 복사"><i data-icon="share"></i><span>공유하기</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="wrap hero">
+    <div class="intro">
+      <h1>기관별 <strong>AI 가이드</strong> 비교</h1>
+      <p>공개 가이드 13종의 공통 원칙과 기관별 차이를 9개 주제로 살펴보세요.</p>
+      <div class="search">
+        <i data-icon="search"></i>
+        <input id="query" type="search" placeholder="기관명, 주제, 조항 내용 검색" autocomplete="off" aria-label="기관명, 주제, 조항 내용 검색" aria-controls="results">
+        <kbd>/</kbd>
+        <div hidden id="results"></div>
+      </div>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <div class="floor"></div>
+      <div class="binder"><span class="paper"></span><span class="paper second"></span><div class="cover"><span></span><span></span></div></div>
+      <img class="detective" src="park-11.png" alt="">
+      <img class="tick" src="icon-approve.png" alt="">
+      <img class="flying" src="icon-document.png" alt="">
+      <b class="star one">✦</b><b class="star two">✦</b><b class="bead"></b>
+    </div>
+  </div>
+  <main class="wrap" id="main" tabindex="-1"></main>
+  <footer class="wrap">
+    <div>공개 자료를 바탕으로 편집한 비교 요약입니다. 적용 전 소속 기관의 최신 지침과 원문을 확인하세요.</div>
+    <button id="method"><i data-icon="info"></i>비교 기준과 출처</button>
+  </footer>
+  <dialog aria-labelledby="dialog-title"><div id="content"></div></dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <noscript>비교표를 보려면 자바스크립트를 켜 주세요.</noscript>
+</body>
+</html>
