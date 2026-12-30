@@ -20,7 +20,7 @@ const badge = g=>g.badge?`<span class="kind ${g.badge==='초안'?'gold':'purple'
 const international=additions.filter(g=>g.country!=='한국').map(g=>g.org);
 const presets={
   '전체 기관':all,
-  '복지·돌봄': ['scrc','sasw','seongsu','nurim','cj','kohi','mohw','basw','who','civil'],
+  '복지·돌봄': careOrgs,
   '국내':all.filter(id=>!international.includes(id)),
   '해외·국제':international,
   '추가 기관':Object.keys(welfareGroups)
@@ -33,25 +33,29 @@ const formats={all:'전체',stored:'직접 다운로드',publisher:'발행처 PD
 const formatOf = g=>g.source?.path?'stored':g.source?'publisher':'web';
 let view, topic, selected, format;
 let focusOrg,peer;
+let tool,task,agency=agencyTypes[0],formKind=formKinds[0],situation='';
 const isLibrary = v=>v==='library'||v==='forms';
 const distinctLink = (id,label='기관별 특징')=>`<button data-distinct="${id}" aria-label="${orgName(id)} 특징 조항 보기">${icon('split',15)}${label}</button>`;
 
 function readState() {
   const p = new URLSearchParams(location.hash.slice(1));
-  view = ['map','library','forms','distinct'].includes(p.get('view')) ? p.get('view') : 'compare';
+  view = ['map','library','forms','distinct','skill'].includes(p.get('view')) ? p.get('view') : 'compare';
   format = Object.hasOwn(view==='forms'?uses:formats,p.get('format'))?p.get('format'):'all';
   topic = topics.find(t=>t.key===p.get('topic')) || topics[0];
   selected = all.filter(id=>p.get('org')?.split(',').includes(id));
   if (!selected.length) selected = all;
   focusOrg=all.includes(p.get('focus'))?p.get('focus'):selected[0];
   peer=all.includes(p.get('peer'))&&p.get('peer')!==focusOrg?p.get('peer'):'';
+  tool=Object.hasOwn(skillTools,p.get('ai'))?p.get('ai'):'claude';
+  task=Object.hasOwn(skillTasks,p.get('task'))?p.get('task'):'policy';
 }
 function change(newView, newTopic=topic, ids=selected, newFormat='all') {
   view=newView; topic=newTopic; selected=ids;
   format=newFormat;
   const hash = view==='distinct'
     ? '#view=distinct&focus='+focusOrg+(peer?'&peer='+peer:'')
-    : '#view='+view+'&topic='+topic.key+(ids.length===all.length?'':'&org='+ids.join(','))+(format==='all'?'':'&format='+format);
+    : '#view='+view+'&topic='+topic.key+(ids.length===all.length?'':'&org='+ids.join(','))+(format==='all'?'':'&format='+format)
+      +(view==='skill'?'&ai='+tool+'&task='+task:'');
   if (hash!==location.hash) history.pushState(null,'',hash);
   render();
 }
@@ -85,6 +89,7 @@ function comparison() {
     ${selected.length<all.length?`<div class="notice">공통 원칙은 전체 자료 기준입니다. 선택한 ${selected.length}곳 중 이 주제에서 비교한 곳은 ${orgs(rows).length}곳입니다.</div>`:''}
     ${rows.map(record).join('')||'<div class="empty">선택한 기관에서 이 주제로 정리한 내용이 없습니다.<button class="reset" data-reset>전체 기관 보기</button></div>'}
     ${notes.length?`<div class="contrast"><h3>${icon('compare')} 함께 읽어 볼 차이</h3>${notes.map(([, ,note])=>`<p>${note}</p>`).join('')}</div>`:''}
+    ${rows.length?skillBanner(`‘${topic.name}’ 조항을 우리 기관에 맞게 만들기`,'clause'):''}
   </section>`;
 }
 function matrix() {
@@ -202,7 +207,68 @@ function distinctView(){
       <div class="pair-grid">${pairColumn(p,p.first,true)}${pairColumn(p,p.second,false)}</div>
       ${peer?'':`<button class="pair-more" data-peer="${guides[p.second].org}">두 기관의 공통 주제 모두 보기 ${icon('next',15)}</button>`}</section>`).join('')||
       '<div class="empty">현재 수록된 근거 중 두 기관이 함께 다룬 주제가 없습니다. 다른 비교 기관을 선택해 보세요.</div>'}
+    ${skillBanner(peer?'두 기관을 참고해 우리 기관 규정 만들기':orgName(focusOrg)+' 자료를 참고해 우리 기관 규정 만들기','policy',peer?[focusOrg,peer]:[focusOrg])}
   </section>`;
+}
+function skillBanner(title,job,ids){
+  return `<div class="skill-banner">${icon('layers',23)}<div><b>${title}</b><small>비교한 근거를 담은 AI 스킬로 초안을 쓰고, 기관에서 검토해 완성하세요.</small></div>
+    <button data-skill="${job}" ${ids?`data-orgs="${ids.join(',')}"`:''}>스킬로 이어가기 ${icon('next',16)}</button></div>`;
+}
+function toolGuide(){
+  const t=skillTools[tool];
+  return `<div class="tool-guide">
+    <div class="tool-head"><div><h4>${t.name}</h4><small>${t.where} · ${t.plan}</small></div>
+      ${t.file?`<div class="links"><a href="${t.file.href}" download>${downloadIcon}${t.file.label}</a></div>`:''}</div>
+    <ol>${t.steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ol>
+    ${(t.commands||[]).map(([label,code],i)=>`<div class="code"><div><b>${label}</b><button data-copy="command${i}">${icon('file',15)}복사</button></div><pre id="command${i}" tabindex="0">${code}</pre></div>`).join('')}
+    <p><b>부르는 방법</b>${t.use}</p>
+    ${t.note?`<p class="caution"><b>확인하세요</b>${t.note}</p>`:''}
+    ${t.docs.length?`<div class="links">${t.docs.map(([name,url])=>external(url,name)).join('')}</div>`:''}</div>`;
+}
+function references(){
+  if(selected.length===all.length)return [];
+  return selected.filter(id=>task!=='clause'||topic.rows.some(r=>orgOf(r)===id)).map(id=>orgName(id)+(id==='sasw'?'(초안)':''));
+}
+function promptText(){
+  return skillPrompt({tool,task,topic:topic.name,agency,form:formKind,refs:references(),detail:situation.trim()});
+}
+function skillView(){
+  const making=['policy','clause','form'].includes(task);
+  const refs=references();
+  const option=(value,label,current)=>`<option value="${value}" ${current?'selected':''}>${label}</option>`;
+  return `<section class="panel wide">
+    <div class="heading"><h2>우리 기관 AI 가이드 스킬</h2><div class="links">${external(skill.source,'스킬 내용 보기')}</div></div>
+    <p class="hint">스킬은 AI가 일하는 순서와 참고 자료를 담은 파일 묶음입니다. 이 사이트에서 비교한 근거 ${allRows.length}건을 넣어, 쓰고 있는 AI에서 우리 기관의 규정과 양식을 만들고 업무를 점검할 수 있습니다. 버전 ${skill.version} · ${skill.checked} 확인</p>
+    <div class="jobs">
+      <div>${icon('pen',22)}<h3>규정 만들기</h3><p>기관마다 다른 기준을 비교한 뒤 근거를 붙여 규정, 조항, 양식의 초안을 씁니다.</p></div>
+      <div>${icon('checkfile',22)}<h3>업무 점검</h3><p>하려는 일과 들어가는 정보를 보고 진행해도 되는지, 무엇을 바꿔야 하는지 답합니다.</p></div>
+      <div>${icon('search',22)}<h3>결과물 검토</h3><p>AI로 쓴 글을 내보내기 전에 개인정보, 사실, 표현과 표시 문구를 살핍니다.</p></div>
+    </div>
+    <h3 class="step"><span>1</span>쓰는 AI에 설치하기</h3>
+    <div class="formats" role="group" aria-label="사용하는 AI">${Object.entries(skillTools).map(([key,t])=>`<button data-tool="${key}" aria-pressed="${tool===key}">${t.name}</button>`).join('')}</div>
+    ${toolGuide()}
+    <h3 class="step"><span>2</span>요청문 만들어 붙여 넣기</h3>
+    <div class="formats" role="group" aria-label="할 일">${Object.entries(skillTasks).map(([key,t])=>`<button data-task="${key}" aria-pressed="${task===key}">${t.name}</button>`).join('')}</div>
+    <div class="composer"><div class="fields">
+      <label>기관 유형<select id="agency">${agencyTypes.map((a,i)=>option(a,i===agencyTypes.length-1?'그 밖의 '+a:a,a===agency)).join('')}</select></label>
+      ${task==='clause'?`<label>주제<select id="skill-topic">${topics.map(t=>option(t.key,t.name,t===topic)).join('')}</select></label>`:''}
+      ${task==='form'?`<label>양식<select id="form-kind">${formKinds.map(f=>option(f,f,f===formKind)).join('')}</select></label>`:''}
+      ${making?`<div class="refs"><span>참고할 기관</span><p>${refs.length?refs.join(', '):selected.length===all.length?'정하지 않으면 AI가 주제에 맞는 기관을 고릅니다.':'선택한 기관에 이 주제의 근거가 없습니다.'}</p>${filterButton()}</div>`:''}
+      <label>${task==='check'?'하려는 일':task==='review'?'자료 설명':'우리 기관 상황'} <small>선택</small><textarea id="situation" rows="3" placeholder="${task==='check'?'예) 회의 녹음을 글로 바꾸고 요약하기':task==='review'?'예) 지역 주민에게 보낼 소식지':'예) 직원 20명, 기관 계정 없음, 부서장회의에서 승인'}"></textarea>
+      <small>이 화면에서만 쓰며 저장하거나 전송하지 않습니다. 이용자의 실제 정보는 적지 마세요.</small></label>
+    </div>
+    <div class="code"><div><b>요청문</b><button data-copy="prompt-text">${icon('file',15)}복사</button></div><pre id="prompt-text" tabindex="0"></pre></div></div>
+    <h3 class="step"><span>3</span>우리 기관 기준으로 바꾸기</h3>
+    <ul class="after">
+      <li>초안은 참고 자료입니다. 빈칸을 채우고 법령과 원문을 확인한 뒤 기관의 승인 절차를 거치세요.</li>
+      <li>규정이 승인되면 AI에게 <b>“승인된 규정을 our-rules.md로 정리해 줘”</b>라고 요청하세요. 그 파일을 스킬의 references 폴더에 넣으면 업무 점검이 우리 기관 기준으로 바뀝니다. Claude·ChatGPT·Gemini 웹에서는 폴더를 다시 올립니다.</li>
+      <li>스킬은 개인정보 입력을 막는 보안 장치가 아닙니다. 이용자 정보는 AI에 보내기 전에 직원이 직접 확인해야 합니다.</li>
+    </ul>
+  </section>`;
+}
+function updatePrompt(){
+  const box=$('#prompt-text');
+  if(box)box.textContent=promptText();
 }
 function libraryHeading(size){
   const inGroup=id=>selected.includes(guides[id].org);
@@ -219,6 +285,7 @@ function formLibrary(){
     <p class="hint">기관이 공개한 양식과 작성 예시를 쓰임별로 모았습니다. PDF는 표지부터 쪽수를 셉니다. 파일이 내려받아지면 표시된 쪽을 펼쳐 보세요.</p>
     <div class="formats" role="group" aria-label="양식 쓰임">${Object.entries(uses).map(([key,title])=>`<button data-format="${key}" aria-pressed="${format===key}">${title} <span>${items(key).length}</span></button>`).join('')}</div>
     ${list.length?`<div class="form-grid">${list.map(formCard).join('')}</div>`:'<div class="empty">해당하는 양식이 없습니다.<button class="reset" data-reset>모든 기관과 양식 보기</button></div>'}
+    ${skillBanner('우리 기관에 맞는 양식 초안 만들기','form')}
   </section>`;
 }
 function library() {
@@ -240,11 +307,13 @@ function render() {
     const ids=presets[button.dataset.set];
     button.setAttribute('aria-pressed',ids.length===selected.length && ids.every(id=>selected.includes(id)));
   });
-  $('.presets').hidden=view==='distinct';
+  $('.presets').hidden=view==='distinct'||view==='skill';
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===(isLibrary(view)?'library':view)));
   main.className='wrap '+view;
-  main.innerHTML=({compare:comparison,map:matrix,library,forms:formLibrary,distinct:distinctView})[view]();
-  document.title=({compare:topic.name,map:'비교표',forms:'자료실 · 양식과 예시',library:'자료실 · 원문 자료',distinct:orgName(focusOrg)+' 특징 조항'})[view]+' | AI 가이드맵';
+  main.innerHTML=({compare:comparison,map:matrix,library,forms:formLibrary,distinct:distinctView,skill:skillView})[view]();
+  document.title=({compare:topic.name,map:'비교표',forms:'자료실 · 양식과 예시',library:'자료실 · 원문 자료',distinct:orgName(focusOrg)+' 특징 조항',skill:'AI 가이드 스킬 설치와 사용법'})[view]+' | AI 가이드맵';
+  if(view==='skill')$('#situation').value=situation;
+  updatePrompt();
   const active=$('.topic-list [aria-pressed=true]');
   if(active) active.parentNode.scrollLeft=active.offsetLeft-active.parentNode.offsetLeft-8;
 }
@@ -262,7 +331,7 @@ function sourceInfo(row,t){
   ${g.source?'<small>표지를 1쪽으로 센 PDF 순서입니다. 인쇄된 쪽수와 다를 수 있습니다.</small>':''}${sourceNote(g)}${links(g,row[1],t)}${fileInfo(g)}<div class="tags">${distinctLink(g.org)}${relatedForms(id)}</div></div>`;
 }
 function showFilter(){
-  openBox('비교할 기관 선택',`<div class="choices"><label><input type="checkbox" id="every">전체 기관</label>${all.map(id=>`<label><input type="checkbox" value="${id}" ${selected.includes(id)?'checked':''}>${orgName(id)}</label>`).join('')}</div><button class="apply"></button>`);
+  openBox(view==='skill'?'참고할 기관 선택':'비교할 기관 선택',`<div class="choices"><label><input type="checkbox" id="every">전체 기관</label>${all.map(id=>`<label><input type="checkbox" value="${id}" ${selected.includes(id)?'checked':''}>${orgName(id)}</label>`).join('')}</div><button class="apply"></button>`);
   const boxes=[...document.querySelectorAll('.choices input[value]')], every=$('#every');
   const checked=()=>boxes.filter(b=>b.checked).map(b=>b.value);
   const update=()=>{
@@ -315,6 +384,10 @@ function search(){
       if(words.every(w=>label.includes(w)))matches.push(`<button data-distinct="${id}">${mark(id)}<span>${orgName(id)}<small>기관별 특징 조항 보기</small></span>${icon('next',15)}</button>`);
     }
   }
+  for(const [key,t] of Object.entries(skillTools)){
+    const label=['AI 스킬 skills 설치 사용 방법',t.name,t.where,key].join(' ').toLowerCase();
+    if(words.every(w=>label.includes(w)))matches.push(`<button data-tool="${key}"><span class="mark" style="--org:#2769df">${icon('layers',21)}</span><span>${t.name}<small>AI 스킬 설치와 사용법</small></span>${icon('next',15)}</button>`);
+  }
   for(const f of forms){
     const g=guides[f.id];
     if(alias && g.org!==alias.org) continue;
@@ -352,7 +425,25 @@ document.addEventListener('keydown',e=>{
     items[(items.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();
   }
 });
+async function copyFrom(id){
+  const box=document.getElementById(id);
+  try{await navigator.clipboard.writeText(box.textContent);showToast('복사했습니다.')}
+  catch{
+    getSelection().selectAllChildren(box);
+    showToast('자동으로 복사하지 못했습니다. 선택된 글을 직접 복사하세요.');
+  }
+}
+main.addEventListener('input',e=>{
+  if(e.target.id==='agency')agency=e.target.value;
+  if(e.target.id==='form-kind')formKind=e.target.value;
+  if(e.target.id==='situation')situation=e.target.value;
+  if(e.target.closest('.composer'))updatePrompt();
+});
 main.addEventListener('change',e=>{
+  if(e.target.id==='skill-topic'){
+    change('skill',topics.find(t=>t.key===e.target.value));
+    $('#skill-topic').focus({preventScroll:true});
+  }
   if(e.target.id==='focus-org')pickInstitutions(e.target.value,peer,'focus-org');
   if(e.target.id==='peer-org')pickInstitutions(focusOrg,e.target.value,'peer-org');
 });
@@ -382,6 +473,22 @@ document.addEventListener('click',e=>{
     if(dialog.open)dialog.close();
     input.value='';hideResults();
     pickInstitutions(d.distinct);
+  }
+  if(d.copy)copyFrom(d.copy);
+  if(d.skill){
+    task=d.skill;
+    change('skill',topic,d.orgs?d.orgs.split(','):selected);
+    const target=main.querySelector(`[data-task="${task}"]`);
+    target.focus({preventScroll:true});
+    main.scrollIntoView({block:'start'});
+  }
+  if(d.tool||d.task){
+    const fromSearch=!!b.closest('#results');
+    if(fromSearch){input.value='';hideResults()}
+    if(d.tool)tool=d.tool;
+    if(d.task)task=d.task;
+    change('skill');
+    main.querySelector(d.tool?`[data-tool="${tool}"]`:`[data-task="${task}"]`).focus({preventScroll:!fromSearch});
   }
   if('swap' in d)pickInstitutions(peer,focusOrg,'focus-org');
   if('suggest' in d)pickInstitutions(focusOrg,'','peer-org');

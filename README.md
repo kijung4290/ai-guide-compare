@@ -1,6 +1,6 @@
 # AI 가이드맵
 
-[기관별 AI 가이드 비교](https://kijung4290.github.io/ai-guide-compare/) · [기관별 특징](https://kijung4290.github.io/ai-guide-compare/#view=distinct&focus=scrc) · [자료실](https://kijung4290.github.io/ai-guide-compare/#view=library) · [WHO 비교표](https://kijung4290.github.io/ai-guide-compare/#view=map&org=who)
+[기관별 AI 가이드 비교](https://kijung4290.github.io/ai-guide-compare/) · [기관별 특징](https://kijung4290.github.io/ai-guide-compare/#view=distinct&focus=scrc) · [자료실](https://kijung4290.github.io/ai-guide-compare/#view=library) · [AI 스킬](https://kijung4290.github.io/ai-guide-compare/#view=skill) · [WHO 비교표](https://kijung4290.github.io/ai-guide-compare/#view=map&org=who)
 
 2026년 12월 30일 기준으로 발행기관 25곳의 공개 자료 29종에서 11개 주제의 근거 216건을 정리했습니다. 공동 발행처는 한 묶음으로 셉니다.
 
@@ -18,6 +18,24 @@
 [서울장애인종합복지관과 서울특별시사회복지사협회 초안 비교](https://kijung4290.github.io/ai-guide-compare/#view=distinct&focus=scrc&peer=sasw)처럼 상대 기관을 직접 지정하면 양쪽 근거가 있는 모든 공통 주제를 볼 수 있습니다. 비교표에서 기관명을 눌러서도 이동할 수 있습니다. 대표 비교는 `differences.js`에서 주제와 문서 번호로 원문 근거를 연결합니다.
 
 자료실은 ‘원문 자료’와 ‘양식·예시’를 한곳에 모았습니다. 두 목록 사이를 이동해도 선택한 기관은 유지됩니다. 기존 `#view=library`와 `#view=forms` 링크도 그대로 열립니다.
+
+## 우리 기관 AI 가이드 스킬
+
+[AI 스킬](https://kijung4290.github.io/ai-guide-compare/#view=skill)은 이 사이트에서 비교한 근거를 담아, 쓰고 있는 AI에서 우리 기관의 규정을 만들고 업무를 점검하도록 돕는 파일 묶음입니다. 규정·조항·양식 초안 쓰기, 업무에 AI를 써도 되는지 점검하기, AI로 만든 결과물 검토하기의 세 가지 일을 합니다. 초안은 참고 자료이며 기관의 검토와 승인이 필요합니다.
+
+| 쓰는 AI | 설치 방법 | 조건 |
+|---|---|---|
+| [Claude](https://kijung4290.github.io/ai-guide-compare/#view=skill&ai=claude) | 플러그인 화면에 ZIP 올리기 | 코드 실행 및 파일 생성 켜기 |
+| [ChatGPT](https://kijung4290.github.io/ai-guide-compare/#view=skill&ai=chatgpt) | 플러그인의 스킬 탭에 ZIP 올리기 | Business·Enterprise·Healthcare·Edu |
+| [Gemini](https://kijung4290.github.io/ai-guide-compare/#view=skill&ai=gemini) | 압축을 푼 폴더 올리기 | 만 18세 이상 개인 Google 계정 |
+| [클로드 코드](https://kijung4290.github.io/ai-guide-compare/#view=skill&ai=claude-code) | `~/.claude/skills`에 풀기 | – |
+| [코덱스](https://kijung4290.github.io/ai-guide-compare/#view=skill&ai=codex), [Gemini CLI·Antigravity·Copilot](https://kijung4290.github.io/ai-guide-compare/#view=skill&ai=others) | `~/.agents/skills`에 풀기 | – |
+| [설치 없이 쓰기](https://kijung4290.github.io/ai-guide-compare/#view=skill&ai=file) | 한 파일로 합친 텍스트를 대화에 첨부 | 파일 첨부 기능 |
+
+- 내려받기: [스킬 ZIP](https://kijung4290.github.io/ai-guide-compare/downloads/welfare-ai-guide.zip) · [한 파일](https://kijung4290.github.io/ai-guide-compare/downloads/welfare-ai-guide.txt) · [스킬 내용](skills/welfare-ai-guide/SKILL.md)
+- 비교 화면과 기관별 특징, 양식 목록의 ‘스킬로 이어가기’를 누르면 보고 있던 주제와 기관이 담긴 요청문을 만들어 줍니다. 입력한 기관 상황은 브라우저 밖으로 보내지 않습니다.
+- 승인된 우리 기관 규정을 `references/our-rules.md`로 넣으면 업무 점검이 그 기준을 먼저 따릅니다. 이 파일은 배포본에 없으므로 위 폴더에 새 버전을 풀어도 덮어쓰지 않습니다.
+- 메뉴 이름과 이용 조건은 2026년 12월 30일에 각 서비스의 공식 도움말에서 확인했습니다.
 
 ## 자료 범위
 
@@ -49,7 +67,9 @@
 
 별도 빌드 없이 `index.html`을 엽니다. GitHub Pages에서 main 브랜치의 루트를 게시합니다. `data.js`와 `institutions.js`에 기관·자료·비교 주제, `evidence.js`에 추가 근거와 번역본 쪽수, `sources.js`에 발행처 PDF 정보를 관리합니다. 한 주제에서 문서당 한 행을 사용합니다.
 
-복지·돌봄 자료와 비교 근거는 `welfare.js`에, 양식과 작성 예시는 `forms.js`에 있습니다. 저장소에서 `node verify.mjs`를 실행하면 문서 누락과 중복, 양식의 문서 번호와 쪽수 범위, 인용 쪽수, 비교 대상, 보관 PDF의 크기와 해시, 공개 수치를 검사합니다. 발행처 사이트의 변경 여부와 인용 내용의 정확성은 따로 대조해야 합니다.
+복지·돌봄 자료와 비교 근거는 `welfare.js`에, 양식과 작성 예시는 `forms.js`에 있습니다. 스킬 본문은 `skills/welfare-ai-guide/`의 `SKILL.md`와 `policy-draft.md`, `work-check.md`, `forms-draft.md`에서 고칩니다. `evidence-*.md`와 `sources.md`, `downloads/`의 파일은 비교 자료에서 자동으로 만들므로 직접 고치지 않습니다. 비교 자료나 스킬 본문을 바꾼 뒤에는 `node build-skill.mjs`를 실행합니다. 화면의 설치 안내와 버전은 `skill.js`에 있습니다.
+
+저장소에서 `node verify.mjs`를 실행하면 문서 누락과 중복, 양식의 문서 번호와 쪽수 범위, 인용 쪽수, 비교 대상, 보관 PDF의 크기와 해시, 공개 수치, 스킬과 비교 자료의 일치 여부를 검사합니다. 발행처 사이트의 변경 여부와 인용 내용의 정확성은 따로 대조해야 합니다.
 
 ## 디자인
 

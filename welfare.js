@@ -16,6 +16,8 @@ const welfareGroups={
   mohw:['보건복지부·대한신경정신의학회','shield','#4059b5'],
   civil:['디지털정의네트워크·사회적협동조합 빠띠·정보인권연구소','hall','#8951a9']
 };
+// 비교표의 빠른 선택과 스킬의 근거 파일에서 먼저 보여 주는 기관입니다.
+const careOrgs=['scrc','sasw','seongsu','nurim','cj','kohi','mohw','basw','who','civil'];
 Object.assign(groups,welfareGroups);
 Object.assign(guides,{
   114:{

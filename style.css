@@ -441,3 +441,67 @@ th button.matrix-org{display:flex;flex-direction:row;width:100%;height:auto;min-
   .paired-clause,.pair-column .publisher{font-size:12px}
   .pair-controls,.pair-more,.pair-status button,.distinct .reset,.library-switch button[aria-pressed=false]{display:none}
 }
+
+/* 비교에서 고른 내용을 스킬 설치와 요청문으로 잇습니다. */
+.skill-banner{display:flex;align-items:center;gap:14px;margin:18px 0 12px;padding:16px 20px;border-radius:17px;border:1px solid #d6e6ff;background:linear-gradient(120deg,#eaf2ff,#f5f9ff);color:#1b5dc8}
+.skill-banner>div{flex:1;min-width:0}
+.skill-banner b{display:block;font-size:16px;font-weight:740;color:#1b3f78}
+.skill-banner small{font-size:14px;color:#4c6288}
+.skill-banner button{flex:none;padding:11px 15px;border-radius:12px;font-size:14px;color:white;background:#205fcb}
+.skill-banner button:hover{background:#174da7}
+.skill .heading .links{flex:none}
+.jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.jobs>div{padding:17px 19px;border-radius:17px;background:#f6f9fe;border:1px solid #e2eaf6;color:var(--blue)}
+.jobs h3{font-size:17px;margin:9px 0 5px;color:#1b2a42}
+.jobs p{font-size:15px;line-height:1.55;color:#4c5b73}
+.step{display:flex;align-items:center;gap:10px;margin:32px 0 14px;font-size:20px}
+.step span{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:10px;font-size:15px;color:white;background:linear-gradient(140deg,#5299ff,#276fed)}
+.tool-guide,.composer{border:1px solid #dce6f3;border-radius:19px;padding:20px 22px;background:linear-gradient(150deg,#f7faff,#fff 70%)}
+.tool-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tool-guide h4{font-size:19px;font-weight:780;letter-spacing:-.04em}
+.tool-guide ol{list-style:none;counter-reset:step;margin:17px 0 4px;display:grid;gap:11px}
+.tool-guide li{counter-increment:step;display:flex;gap:10px;font-size:16px;line-height:1.6;color:#33455f}
+.tool-guide li:before{content:counter(step);flex:none;width:24px;height:24px;margin-top:1px;border-radius:8px;text-align:center;font-size:13px;font-weight:750;line-height:24px;color:#1b5dc8;background:#e3edff}
+.tool-guide li b,.after b{font-weight:740;color:#1b2a42}
+.tool-guide p{margin-top:14px;font-size:15px;line-height:1.6;color:#40516c}
+.tool-guide p>b:first-child{display:block;font-size:14px;color:#1b5dc8}
+.tool-guide .caution{padding:13px 16px;border-radius:13px;background:#fff8e6;color:#5b4a1f}
+.tool-guide .caution>b:first-child{color:#8a5a0a}
+.tool-guide>.links{margin-top:15px}
+.tool-guide code{font:600 14px/1.5 Consolas,ui-monospace,monospace;letter-spacing:0;padding:2px 6px;border-radius:6px;background:#eaf0fa;color:#1d457f}
+.code{margin-top:14px;border-radius:14px;overflow:hidden;background:#17243a;color:#e6eefb;min-width:0}
+.code>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px 9px 16px;background:#22334f;font-size:14px}
+.code button{padding:7px 12px;border-radius:9px;font-size:13px;background:#3a5077;color:white}
+.code button:hover{background:#4b6597}
+.code pre{padding:14px 16px;font:500 14px/1.65 Consolas,ui-monospace,monospace;letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.composer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.composer .code{margin:0}
+.composer #prompt-text{font-family:inherit;font-size:15px;line-height:1.7;min-height:190px;letter-spacing:-.02em;word-break:keep-all}
+.fields{display:grid;gap:15px;min-width:0}
+.fields label,.refs>span{font-size:14px;font-weight:680;color:#445a7d}
+.fields label>small{font-weight:510;font-size:13px}
+.fields select,.fields textarea{display:block;width:100%;margin-top:7px;padding:0 12px;height:46px;border:1px solid #d5e1f3;border-radius:12px;background:#fff;font:inherit;font-size:16px;font-weight:520;color:#1f3555}
+.fields textarea{height:auto;padding:11px 12px;line-height:1.5;resize:vertical;margin-bottom:5px}
+.fields textarea::placeholder{color:#74849b}
+.refs p{font-size:15px;line-height:1.55;margin:5px 0 9px;color:#33455f}
+.refs .filters{justify-content:flex-end;flex-direction:row-reverse}
+.after{padding-left:20px;display:grid;gap:9px;margin-bottom:12px;font-size:15px;line-height:1.65;color:#40516c}
+@media(min-width:731px) and (max-width:1000px){nav{gap:13px}nav button{font-size:14px}nav svg{display:none}}
+@media(max-width:730px){
+  .skill-banner{flex-wrap:wrap;gap:10px;padding:14px}
+  .skill-banner>svg{display:none}
+  .skill-banner>div{flex-basis:100%}
+  .skill-banner button{width:100%}
+  .jobs{grid-template-columns:1fr;gap:9px}
+  .jobs>div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:13px 15px}
+  .jobs h3{margin:0;font-size:16px}
+  .jobs p{grid-column:1/-1;margin-top:5px}
+  .step{font-size:18px;margin:25px 0 12px}
+  .tool-guide,.composer{padding:15px}
+  .composer{grid-template-columns:minmax(0,1fr);gap:15px}
+  .tool-guide li{font-size:15px}
+  .code pre{font-size:13px;padding:12px 13px}
+  .refs .filters{margin-left:0}
+}
+@media(max-width:480px){nav button{font-size:13px}}
+@media print{.skill-banner,.composer,.code button,.skill .formats{display:none}.tool-guide{break-inside:avoid}}

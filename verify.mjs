@@ -3,9 +3,10 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
-const data = ['data.js','institutions.js','sources.js','evidence.js','welfare.js','forms.js','differences.js'].map(f=>readFileSync(f,'utf8')).join('\n');
-const {guides,groups,topics,sourceFiles,translatedPages,contrasts,additionalContrasts,forms,uses,differences,pairings} =
-  runInNewContext(data+'\n;({guides,groups,topics,sourceFiles,translatedPages,contrasts,additionalContrasts,forms,uses,differences,pairings})');
+import {outputs} from './build-skill.mjs';
+const data = ['data.js','institutions.js','sources.js','evidence.js','welfare.js','forms.js','differences.js','skill.js'].map(f=>readFileSync(f,'utf8')).join('\n');
+const {guides,groups,topics,sourceFiles,translatedPages,contrasts,additionalContrasts,forms,uses,differences,pairings,careOrgs,skill,skillTools,skillTasks,agencyTypes,formKinds,skillPrompt} =
+  runInNewContext(data+'\n;({guides,groups,topics,sourceFiles,translatedPages,contrasts,additionalContrasts,forms,uses,differences,pairings,careOrgs,skill,skillTools,skillTasks,agencyTypes,formKinds,skillPrompt})');
 const pdfs=new Set();
 const docs=Object.keys(guides);
 for(const [id,file] of Object.entries(sourceFiles)){
@@ -99,5 +100,36 @@ for(const file of ['README.md','index.html']){
     assert(text.includes(phrase),file+' 집계 '+phrase);
   }
 }
+// 스킬이 비교 자료와 어긋나지 않았는지, 안내한 파일이 모두 있는지 확인합니다.
+const built=outputs();
+const same='node build-skill.mjs를 다시 실행하세요: ';
+for(const [path,text] of built.sources)assert.equal(readFileSync(path,'utf8').replaceAll('\r\n','\n'),text,same+path);
+for(const [path,bytes] of built.downloads){
+  const file=readFileSync(path);
+  assert(path.endsWith('.txt')?file.toString().replaceAll('\r\n','\n')===bytes.toString():file.equals(bytes),same+path);
+}
+const folder='skills/'+skill.name;
+assert.deepEqual(new Set(readdirSync(folder+'/references').map(f=>'references/'+f)),new Set([...built.files.keys()].filter(f=>f!=='SKILL.md')));
+const main=built.files.get('SKILL.md');
+const front=main.match(/^---\nname: ([a-z0-9-]{1,64})\ndescription: (.+)\n/);
+assert.equal(front?.[1],skill.name);
+assert(front[2].length<=1024&&!/: | #|[<>]/.test(front[2]),'스킬 설명');
+assert(main.includes(`version: "${skill.version}"`),'스킬 버전');
+for(const [path,text] of built.files){
+  for(const [,name] of text.matchAll(/`(?:references\/)?([a-z-]+\.md)`/g))
+    assert(name==='our-rules.md'||built.files.has('references/'+name),path+' 없는 파일 '+name);
+  assert(!/undefined|\[object/.test(text),path);
+}
+for(const id of careOrgs)assert(groups[id],id);
+for(const [key,t] of Object.entries(skillTools)){
+  assert(t.name&&t.where&&t.plan&&t.use&&t.steps.length&&(t.file||t.commands),key);
+  if(t.file)assert(built.downloads.has(t.file.href),key);
+  for(const [,url] of t.docs)assert.equal(new URL(url).protocol,'https:');
+  for(const task of Object.keys(skillTasks))for(const agency of agencyTypes){
+    const text=skillPrompt({tool:key,task,agency,topic:topics[0].name,form:formKinds[0],refs:['가'],detail:''});
+    assert(!text.includes('undefined')&&text.includes(agency),key+' '+task);
+  }
+}
+console.log(`AI 스킬 ${skill.version} · 파일 ${built.files.size}개 · 안내 ${Object.keys(skillTools).length}가지`);
 console.log(`양식·예시 ${forms.length}건`);
 console.log(`검증 완료 · 기관 ${Object.keys(groups).length}곳 · 자료 ${docs.length}종 · 주제 ${topics.length}개 · 근거 ${topics.flatMap(t=>t.rows).length}건 · 저장 PDF ${pdfs.size}개`);
