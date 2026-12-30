@@ -3,9 +3,9 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
-const data = ['data.js','institutions.js','sources.js','evidence.js','welfare.js','forms.js'].map(f=>readFileSync(f,'utf8')).join('\n');
-const {guides,groups,topics,sourceFiles,translatedPages,contrasts,additionalContrasts,forms,uses} =
-  runInNewContext(data+'\n;({guides,groups,topics,sourceFiles,translatedPages,contrasts,additionalContrasts,forms,uses})');
+const data = ['data.js','institutions.js','sources.js','evidence.js','welfare.js','forms.js','differences.js'].map(f=>readFileSync(f,'utf8')).join('\n');
+const {guides,groups,topics,sourceFiles,translatedPages,contrasts,additionalContrasts,forms,uses,differences,pairings} =
+  runInNewContext(data+'\n;({guides,groups,topics,sourceFiles,translatedPages,contrasts,additionalContrasts,forms,uses,differences,pairings})');
 const pdfs=new Set();
 const docs=Object.keys(guides);
 for(const [id,file] of Object.entries(sourceFiles)){
@@ -60,6 +60,30 @@ for(const t of topics){
   for(const [a,b] of [contrasts[t.key],...(additionalContrasts[t.key]||[])]) assert(ids.has(a)&&ids.has(b),t.key+' 대조');
 }
 assert.deepEqual(seen,new Set(docs));
+const pairs=new Set();
+for(const [key,a,b,question,left,right] of differences){
+  const t=topics.find(t=>t.key===key);
+  for(const id of [a,b])assert(t?.rows.some(r=>r[0]===id),key+' 근거 누락 '+id);
+  const orgs=[guides[a].org,guides[b].org].sort();
+  assert.notEqual(...orgs);
+  assert(question&&left&&right&&left!==right,question);
+  const pair=key+' '+orgs.join(' ');
+  assert(!pairs.has(pair),pair);
+  pairs.add(pair);
+  const reverse=pairings(guides[b].org,'').find(p=>p.t===t&&p.first===b&&p.second===a);
+  assert(reverse?.texts[b]===right&&reverse?.texts[a]===left,pair);
+}
+for(const first of Object.keys(groups)){
+  assert(pairings(first,'').length>0,first+' 대표 비교 누락');
+  for(const second of Object.keys(groups)){
+    if(first===second)continue;
+    const expected=topics.filter(t=>[first,second].every(org=>t.rows.some(r=>guides[r[0]].org===org)));
+    const actual=pairings(first,second);
+    assert.equal(actual.length,expected.length);
+    assert(expected.every(t=>actual.some(p=>p.t===t&&guides[p.first].org===first&&guides[p.second].org===second)),first+' '+second);
+  }
+}
+console.log(`기관별 특징 ${pairs.size}쌍 · 모든 기관 조합 검증 완료`);
 assert.deepEqual(new Set(docs.map(id=>guides[id].org)),new Set(Object.keys(groups)));
 for(const id of docs){
   assert.equal(new URL(guides[id].url).protocol,'https:');

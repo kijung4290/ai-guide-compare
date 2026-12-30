@@ -32,19 +32,26 @@ const guideList = Object.keys(guides).sort((a,b)=>guides[b].date.localeCompare(g
 const formats={all:'전체',stored:'직접 다운로드',publisher:'발행처 PDF',web:'웹·그림·전자책'};
 const formatOf = g=>g.source?.path?'stored':g.source?'publisher':'web';
 let view, topic, selected, format;
+let focusOrg,peer;
+const isLibrary = v=>v==='library'||v==='forms';
+const distinctLink = (id,label='기관별 특징')=>`<button data-distinct="${id}" aria-label="${orgName(id)} 특징 조항 보기">${icon('split',15)}${label}</button>`;
 
 function readState() {
   const p = new URLSearchParams(location.hash.slice(1));
-  view = ['map','library','forms'].includes(p.get('view')) ? p.get('view') : 'compare';
+  view = ['map','library','forms','distinct'].includes(p.get('view')) ? p.get('view') : 'compare';
   format = Object.hasOwn(view==='forms'?uses:formats,p.get('format'))?p.get('format'):'all';
   topic = topics.find(t=>t.key===p.get('topic')) || topics[0];
   selected = all.filter(id=>p.get('org')?.split(',').includes(id));
   if (!selected.length) selected = all;
+  focusOrg=all.includes(p.get('focus'))?p.get('focus'):selected[0];
+  peer=all.includes(p.get('peer'))&&p.get('peer')!==focusOrg?p.get('peer'):'';
 }
 function change(newView, newTopic=topic, ids=selected, newFormat='all') {
   view=newView; topic=newTopic; selected=ids;
   format=newFormat;
-  const hash = '#view='+view+'&topic='+topic.key+(ids.length===all.length?'':'&org='+ids.join(','))+(format==='all'?'':'&format='+format);
+  const hash = view==='distinct'
+    ? '#view=distinct&focus='+focusOrg+(peer?'&peer='+peer:'')
+    : '#view='+view+'&topic='+topic.key+(ids.length===all.length?'':'&org='+ids.join(','))+(format==='all'?'':'&format='+format);
   if (hash!==location.hash) history.pushState(null,'',hash);
   render();
 }
@@ -82,9 +89,9 @@ function comparison() {
 }
 function matrix() {
   return `<section class="panel wide"><div class="heading"><h2>기관별 주제 비교표</h2>${filterButton()}</div>
-    <p class="hint">숫자는 이 페이지에서 정리한 문서 수입니다. 숫자를 누르면 해당 근거를, 주제를 누르면 기관별 차이를 볼 수 있습니다.</p>
+    <p class="hint">기관명을 누르면 그 기관의 특징 조항을, 숫자를 누르면 해당 주제의 원문 근거를 볼 수 있습니다. 숫자는 이 페이지에서 정리한 문서 수입니다.</p>
     <div class="tablebox"><table><thead><tr><th>발행 기관</th>${topics.map(t=>`<th><button data-topic="${t.key}">${icon(t.icon)}${t.name}</button></th>`).join('')}</tr></thead>
-    <tbody>${selected.map(id=>`<tr><th>${publisher(id)}${id==='sasw'?badge(guides[115]):id==='civil'?badge(guides[116]):''}</th>${topics.map(t=>{
+    <tbody>${selected.map(id=>`<tr><th><button class="matrix-org" data-distinct="${id}" aria-label="${orgName(id)} 특징 조항 보기">${publisher(id)}${icon('next',14)}</button>${id==='sasw'?badge(guides[115]):id==='civil'?badge(guides[116]):''}</th>${topics.map(t=>{
       const rows=t.rows.filter(r=>orgOf(r)===id);
       return `<td>${rows.length?`<button class="cell level${rows.length}" data-cell="${t.key}" data-org="${id}" aria-label="${orgName(id)} ${t.name} ${rows.length}건">${rows.length}</button>`:'–'}</td>`;
     }).join('')}</tr>`).join('')}</tbody></table></div>
@@ -156,11 +163,59 @@ function formCard(f){
       <div class="links">${external(dest,label)}${external(g.url,f.id===114?'PDF 게시물':f.id===115?'토론회 자료집':'발행처 안내')}</div>
     </div></section>`;
 }
+function pickInstitutions(id,other='',control=''){
+  focusOrg=id;
+  peer=id===other?'':other;
+  change('distinct');
+  if(control) $('#'+control).focus({preventScroll:true});
+  else {
+    main.scrollIntoView({block:'start'});
+    main.focus({preventScroll:true});
+  }
+}
+function pairColumn(pair,id,primary){
+  const org=guides[id].org;
+  const rows=pair.t.rows.filter(r=>peer?orgOf(r)===org:r[0]===id);
+  const evidence=rows.map(row=>{
+    const [doc,,kind]=row,g=guides[doc];
+    return `<button class="paired-clause" data-evidence="${doc}" data-key="${pair.t.key}">
+      <span class="clause-type">${badge(g)}${g.source?.press?'<span class="kind gold">보도자료</span>':''}<span class="kind blue">${kind}</span>${g.edition?g.edition+' · ':''}${row[3]}</span>
+      <span>${pair.texts[doc]||row[4]}</span>
+      <span class="clause-source">${icon('file',15)} ${locationText(row)} · 근거 보기 ${icon('next',15)}</span></button>`;
+  }).join('');
+  return `<div class="pair-column ${primary?'primary':''}">${publisher(org)}${evidence}</div>`;
+}
+function distinctView(){
+  const entries=pairings(focusOrg,peer);
+  const options=(current,exclude='')=>all.filter(id=>id!==exclude).map(id=>`<option value="${id}" ${current===id?'selected':''}>${orgName(id)}${id==='sasw'?' (초안)':''}</option>`).join('');
+  return `<section class="panel wide">
+    <div class="heading"><h2>기관별 특징 조항</h2><button class="reset" data-method>${icon('info',16)}비교 기준</button></div>
+    <p class="hint">같은 주제에서 기관마다 다르게 정한 대상, 시점, 절차를 비교합니다. 다른 기관에도 비슷한 조항이 있을 수 있습니다.</p>
+    <div class="pair-controls">
+      <label>기준 기관<select id="focus-org">${options(focusOrg)}</select></label>
+      <button class="raised swap" data-swap title="두 기관 바꾸기" aria-label="두 기관 바꾸기" ${peer?'':'disabled'}>⇄</button>
+      <label>비교 기관<select id="peer-org"><option value="">주제별 추천 기관</option>${options(peer,focusOrg)}</select></label>
+    </div>
+    <div class="pair-status" aria-live="polite"><h3>${peer?'두 기관에서 확인한 주제':'대표 비교'} ${total(entries.length+(peer?'개':'건'))}</h3>
+      ${peer?'<button class="reset" data-suggest>추천 비교로 돌아가기</button>':'<small>비교 기관을 직접 고르면 공통 주제를 모두 볼 수 있어요.</small>'}</div>
+    ${entries.map(p=>`<section class="pair"><div class="pair-title"><span class="kind blue">${p.t.name}</span><h3>${p.question}</h3></div>
+      <div class="pair-grid">${pairColumn(p,p.first,true)}${pairColumn(p,p.second,false)}</div>
+      ${peer?'':`<button class="pair-more" data-peer="${guides[p.second].org}">두 기관의 공통 주제 모두 보기 ${icon('next',15)}</button>`}</section>`).join('')||
+      '<div class="empty">현재 수록된 근거 중 두 기관이 함께 다룬 주제가 없습니다. 다른 비교 기관을 선택해 보세요.</div>'}
+  </section>`;
+}
+function libraryHeading(size){
+  const inGroup=id=>selected.includes(guides[id].org);
+  const tabs=[['library','lib','원문 자료',guideList.filter(inGroup).length],['forms','checkfile','양식·예시',forms.filter(f=>inGroup(f.id)).length]];
+  return `<div class="heading"><h2>자료실</h2>${filterButton()}</div>
+    <div class="library-switch" role="group" aria-label="자료실 분류">${tabs.map(([key,glyph,title,n])=>`<button data-shelf="${key}" aria-pressed="${view===key}">${icon(glyph)}${title} ${total(n)}</button>`).join('')}
+    <small aria-live="polite">${view==='forms'?'양식·예시':'원문 자료'} ${size}${view==='forms'?'건':'종'} 표시</small></div>`;
+}
 function formLibrary(){
   const scope=forms.filter(f=>selected.includes(guides[f.id].org));
   const items=key=>scope.filter(f=>key==='all'||key===f.use);
   const list=items(format);
-  return `<section class="panel wide"><div class="heading"><h2>양식 모음 ${total(list.length+'건')}</h2>${filterButton()}</div>
+  return `<section class="panel wide">${libraryHeading(list.length)}
     <p class="hint">기관이 공개한 양식과 작성 예시를 쓰임별로 모았습니다. PDF는 표지부터 쪽수를 셉니다. 파일이 내려받아지면 표시된 쪽을 펼쳐 보세요.</p>
     <div class="formats" role="group" aria-label="양식 쓰임">${Object.entries(uses).map(([key,title])=>`<button data-format="${key}" aria-pressed="${format===key}">${title} <span>${items(key).length}</span></button>`).join('')}</div>
     ${list.length?`<div class="form-grid">${list.map(formCard).join('')}</div>`:'<div class="empty">해당하는 양식이 없습니다.<button class="reset" data-reset>모든 기관과 양식 보기</button></div>'}
@@ -170,14 +225,14 @@ function library() {
   const scope=guideList.filter(id=>selected.includes(guides[id].org));
   const items=key=>scope.filter(id=>key==='all'||key===formatOf(guides[id]));
   const list=items(format);
-  return `<section class="panel wide"><div class="heading"><h2>원문 자료실 ${total(list.length+'종')}</h2>${filterButton()}</div>
+  return `<section class="panel wide">${libraryHeading(list.length)}
     <p class="hint">직접 다운로드는 발행처에서 받은 원본 파일입니다. 다른 PDF는 발행처에서 받을 수 있습니다. 한국보건복지인재원과 법원행정처는 보도자료만 제공하며, WHO는 두 언어판을 한 종으로 셉니다.</p>
     <div class="formats" role="group" aria-label="자료 제공 방식">${Object.entries(formats).map(([key,title])=>`<button data-format="${key}" aria-pressed="${format===key}">${title} <span>${items(key).length}</span></button>`).join('')}</div>
     ${list.map(id=>{
       const g=guides[id];
       return `<article data-guide="${id}">${publisher(g.org)}<div><small>${metadata(g)}</small><h3>${badge(g)}${g.title}</h3>${g.original?`<small lang="en">${g.original}</small>`:''}
       ${sourceNote(g)}
-      <div class="tags">${relatedForms(id)}${topics.filter(t=>t.rows.some(r=>r[0]==id)).map(t=>`<button data-jump="${t.key}" data-doc="${id}">${t.name}</button>`).join('')}</div>${fileInfo(g)}</div>${links(g)}</article>`;
+      <div class="tags">${relatedForms(id)}${distinctLink(g.org)}${topics.filter(t=>t.rows.some(r=>r[0]==id)).map(t=>`<button data-jump="${t.key}" data-doc="${id}">${t.name}</button>`).join('')}</div>${fileInfo(g)}</div>${links(g)}</article>`;
     }).join('')||'<div class="empty">선택한 기관에 이 형식의 자료가 없습니다.<button class="reset" data-format="all">모든 형식 보기</button></div>'}</section>`;
 }
 function render() {
@@ -185,10 +240,11 @@ function render() {
     const ids=presets[button.dataset.set];
     button.setAttribute('aria-pressed',ids.length===selected.length && ids.every(id=>selected.includes(id)));
   });
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+  $('.presets').hidden=view==='distinct';
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===(isLibrary(view)?'library':view)));
   main.className='wrap '+view;
-  main.innerHTML=({compare:comparison,map:matrix,library,forms:formLibrary})[view]();
-  document.title=({compare:topic.name,map:'비교표',forms:'양식 모음',library:'원문 자료실'})[view]+' | AI 가이드맵';
+  main.innerHTML=({compare:comparison,map:matrix,library,forms:formLibrary,distinct:distinctView})[view]();
+  document.title=({compare:topic.name,map:'비교표',forms:'자료실 · 양식과 예시',library:'자료실 · 원문 자료',distinct:orgName(focusOrg)+' 특징 조항'})[view]+' | AI 가이드맵';
   const active=$('.topic-list [aria-pressed=true]');
   if(active) active.parentNode.scrollLeft=active.offsetLeft-active.parentNode.offsetLeft-8;
 }
@@ -203,7 +259,7 @@ function sourceInfo(row,t){
   <div class="citation"><small>${badge(g)}${metadata(g)}</small><b>${g.title}</b>
   ${g.original?`<small lang="en">${g.original}</small>`:''}
   <strong>${locationText(row)}${row[5]?' · '+row[5]:''}</strong></div>
-  ${g.source?'<small>표지를 1쪽으로 센 PDF 순서입니다. 인쇄된 쪽수와 다를 수 있습니다.</small>':''}${sourceNote(g)}${links(g,row[1],t)}${fileInfo(g)}<div class="tags">${relatedForms(id)}</div></div>`;
+  ${g.source?'<small>표지를 1쪽으로 센 PDF 순서입니다. 인쇄된 쪽수와 다를 수 있습니다.</small>':''}${sourceNote(g)}${links(g,row[1],t)}${fileInfo(g)}<div class="tags">${distinctLink(g.org)}${relatedForms(id)}</div></div>`;
 }
 function showFilter(){
   openBox('비교할 기관 선택',`<div class="choices"><label><input type="checkbox" id="every">전체 기관</label>${all.map(id=>`<label><input type="checkbox" value="${id}" ${selected.includes(id)?'checked':''}>${orgName(id)}</label>`).join('')}</div><button class="apply"></button>`);
@@ -223,11 +279,13 @@ function showFilter(){
 }
 function method(){
   openBox('비교 기준과 출처',`<div class="about">
+  <h3>기관별 특징은 어떻게 골랐나요?</h3>
+  <p>같은 주제에서 적용 대상이나 시점, 절차에 차이가 있는 조항 ${differences.length}쌍을 골랐습니다. 비교 기관을 직접 지정하면 양쪽 자료에서 근거를 확인한 모든 공통 주제를 보여 줍니다.</p>
   <h3>어떤 자료를 비교했나요?</h3>
   <p>2026년 12월 30일 기준 발행기관 ${all.length}곳의 공개 자료 ${guideList.length}종을 확인했습니다. 공동 발행처는 한 묶음으로 셉니다. ‘추가 기관’에는 새로 조사한 국내 6곳이 들어 있습니다.</p>
-  <h3>복지·돌봄 자료와 양식</h3><p>서울특별시사회복지사협회 자료는 정책토론회 초안입니다. 시민사회 정책 모델은 비영리 조직을 위한 참고 사례로 구분했습니다. 양식 모음 ${forms.length}건에는 기관이 공개한 점검표, 안내 문구, 교육 사례도 포함합니다.</p>
+  <h3>복지·돌봄 자료와 양식</h3><p>서울특별시사회복지사협회 자료는 정책토론회 초안입니다. 시민사회 정책 모델은 비영리 조직을 위한 참고 사례로 구분했습니다. 자료실의 ‘양식·예시’ ${forms.length}건에는 기관이 공개한 점검표, 안내 문구, 교육 사례도 포함됩니다.</p>
   <h3>자료의 범위</h3><p>한국보건복지인재원과 법원행정처는 발간 보도자료에서 확인한 범위만 다룹니다. WHO는 영문판과 국가생명윤리정책원의 한국어 번역본을 대조해 한 종으로 셉니다. 해외 지침의 적용 범위는 지역과 기관별로 다릅니다.</p>
-  <h3>원문은 어떻게 받나요?</h3><p>직접 다운로드는 발행처에서 받은 파일을 그대로 제공합니다. 재배포 조건이 불분명하거나 별도 허락이 필요한 자료는 발행처로 연결합니다. 파일별 이용 조건과 확인값은 원문 자료실에서 볼 수 있습니다.</p>
+  <h3>원문은 어떻게 받나요?</h3><p>직접 다운로드는 발행처에서 받은 파일을 그대로 제공합니다. 재배포 조건이 불분명하거나 별도 허락이 필요한 자료는 발행처로 연결합니다. 파일별 이용 조건과 확인값은 자료실의 ‘원문 자료’에서 볼 수 있습니다.</p>
   <h3>공통 원칙과 기관별 차이</h3><p>${topics.length}개 주제로 묶은 ${allRows.length}개 항목은 편집한 요약입니다. 공통 원칙은 각 주제에서 반복되는 취지이며, 차이는 적용 대상·제한 범위·절차 등 각 문서가 강조한 부분입니다. 한 기관만의 규정이라는 뜻은 아닙니다.</p>
   <h3>표시를 읽는 법</h3><p>제한은 하지 말라는 내용, 주의는 위험 안내, 권고는 권장하는 행동입니다. 원칙과 지침은 판단 기준과 절차를, 실무와 예시는 활용 방법을 뜻합니다. 편집상 분류이며 법적 구속력을 평가하지 않습니다.</p>
   <h3>근거 확인</h3><p>PDF 쪽수는 표지부터 셉니다. 그림과 웹 자료는 항목명을 표시합니다. 실제 적용 전 발행처의 개정본과 내부 규정을 확인하세요.</p>
@@ -250,11 +308,18 @@ function search(){
   if(!words[0]) return hideResults();
   const alias=Object.values(guides).find(g=>words.includes(g.alias?.toLowerCase()));
   const matches=[];
+  if(words.some(w=>/특징|차이|차별화/.test(w))){
+    for(const id of all){
+      const docs=Object.values(guides).filter(g=>g.org===id);
+      const label=[orgName(id),'기관별 특징 차이 차별화 조항',...docs.map(g=>g.alias)].join(' ').toLowerCase();
+      if(words.every(w=>label.includes(w)))matches.push(`<button data-distinct="${id}">${mark(id)}<span>${orgName(id)}<small>기관별 특징 조항 보기</small></span>${icon('next',15)}</button>`);
+    }
+  }
   for(const f of forms){
     const g=guides[f.id];
     if(alias && g.org!==alias.org) continue;
     const haystack=['양식 서식',f.name,f.text,f.type,uses[f.use],g.title,orgName(g.org),g.badge,g.alias].join(' ').toLowerCase();
-    if(words.every(w=>haystack.includes(w))) matches.push(`<button data-form="${f.key}">${mark(g.org)}<span>${badge(g)}${f.name}<small>양식 모음 · ${orgName(g.org)}</small></span>${icon('next',15)}</button>`);
+    if(words.every(w=>haystack.includes(w))) matches.push(`<button data-form="${f.key}">${mark(g.org)}<span>${badge(g)}${f.name}<small>양식·예시 · ${orgName(g.org)}</small></span>${icon('next',15)}</button>`);
   }
   for(const t of topics) for(const row of t.rows) {
     const g=guides[row[0]];
@@ -287,6 +352,10 @@ document.addEventListener('keydown',e=>{
     items[(items.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();
   }
 });
+main.addEventListener('change',e=>{
+  if(e.target.id==='focus-org')pickInstitutions(e.target.value,peer,'focus-org');
+  if(e.target.id==='peer-org')pickInstitutions(focusOrg,e.target.value,'peer-org');
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!e.target.closest('.search'))hideResults();
@@ -298,7 +367,29 @@ document.addEventListener('click',e=>{
   if('filter' in d)showFilter();
   if('reset' in d)change(view,topic,all);
   if('method' in d||b.id==='method')method();
-  if(d.view){change(d.view);window.scrollTo(0,0)}
+  if(d.view==='distinct'){
+    if(view!=='distinct'){
+      focusOrg=selected[0];peer=selected.length===2?selected[1]:'';
+      change('distinct');
+    }
+    window.scrollTo(0,0);
+  } else if(d.view){change(d.view);window.scrollTo(0,0)}
+  if(d.shelf){
+    change(d.shelf);
+    main.querySelector('[data-shelf][aria-pressed=true]').focus({preventScroll:true});
+  }
+  if(d.distinct){
+    if(dialog.open)dialog.close();
+    input.value='';hideResults();
+    pickInstitutions(d.distinct);
+  }
+  if('swap' in d)pickInstitutions(peer,focusOrg,'focus-org');
+  if('suggest' in d)pickInstitutions(focusOrg,'','peer-org');
+  if(d.peer){pickInstitutions(focusOrg,d.peer);$('#peer-org').focus({preventScroll:true})}
+  if(d.evidence){
+    const t=topics.find(t=>t.key===d.key);
+    openBox(t.name+' · 근거 자료',sourceInfo(t.rows.find(r=>r[0]===Number(d.evidence)),t));
+  }
   if(d.forms||d.form){
     if(dialog.open)dialog.close();
     input.value='';hideResults();

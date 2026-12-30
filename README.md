@@ -1,15 +1,23 @@
 # AI 가이드맵
 
-[기관별 AI 가이드 비교](https://kijung4290.github.io/ai-guide-compare/) · [원문 자료실](https://kijung4290.github.io/ai-guide-compare/#view=library) · [WHO 비교표](https://kijung4290.github.io/ai-guide-compare/#view=map&org=who)
+[기관별 AI 가이드 비교](https://kijung4290.github.io/ai-guide-compare/) · [기관별 특징](https://kijung4290.github.io/ai-guide-compare/#view=distinct&focus=scrc) · [자료실](https://kijung4290.github.io/ai-guide-compare/#view=library) · [WHO 비교표](https://kijung4290.github.io/ai-guide-compare/#view=map&org=who)
 
 2026년 12월 30일 기준으로 발행기관 25곳의 공개 자료 29종에서 11개 주제의 근거 216건을 정리했습니다. 공동 발행처는 한 묶음으로 셉니다.
 
-[복지·돌봄 비교표](https://kijung4290.github.io/ai-guide-compare/#view=map&org=scrc,sasw,seongsu,nurim,cj,kohi,mohw,basw,who,civil) · [양식 모음 19건](https://kijung4290.github.io/ai-guide-compare/#view=forms) · [서울장애인종합복지관 양식·예시](https://kijung4290.github.io/ai-guide-compare/#view=forms&org=scrc)
+[복지·돌봄 비교표](https://kijung4290.github.io/ai-guide-compare/#view=map&org=scrc,sasw,seongsu,nurim,cj,kohi,mohw,basw,who,civil) · [양식·예시 19건](https://kijung4290.github.io/ai-guide-compare/#view=forms) · [서울장애인종합복지관 양식·예시](https://kijung4290.github.io/ai-guide-compare/#view=forms&org=scrc)
 
 - 비교표의 숫자는 해당 주제에서 인용한 문서 수입니다. 빈칸은 근거를 싣지 않은 범위이며 기관의 허용·금지 여부를 뜻하지 않습니다.
 - 기관별 항목을 누르면 발행처와 근거 위치를 확인할 수 있습니다. PDF는 표지를 첫 쪽으로 세고, 범위로 표시한 링크는 첫 쪽에서 열립니다. 일부 모바일 뷰어는 쪽 이동을 지원하지 않습니다.
 - 검색어는 브라우저 안에서만 처리합니다. 링크로 화면과 주제, 선택한 기관, 자료실 필터를 공유할 수 있습니다.
 - 공통 원칙과 차이는 편집한 요약입니다. 분류는 법적 효력이나 기관별 우열을 평가하지 않습니다. 실제 적용 전 해당 기관의 최신 원문을 확인하세요.
+
+## 기관별 특징과 자료실
+
+‘기관별 특징’은 공개된 근거에서 적용 대상, 시점, 절차 등의 차이가 뚜렷한 38쌍을 골라 같은 질문에 대한 답을 나란히 보여 줍니다. 각 조항을 누르면 원문 위치와 발행처를 확인할 수 있습니다. 한 기관의 고유한 규정이라고 단정하지 않습니다.
+
+[서울장애인종합복지관과 서울특별시사회복지사협회 초안 비교](https://kijung4290.github.io/ai-guide-compare/#view=distinct&focus=scrc&peer=sasw)처럼 상대 기관을 직접 지정하면 양쪽 근거가 있는 모든 공통 주제를 볼 수 있습니다. 비교표에서 기관명을 눌러서도 이동할 수 있습니다. 대표 비교는 `differences.js`에서 주제와 문서 번호로 원문 근거를 연결합니다.
+
+자료실은 ‘원문 자료’와 ‘양식·예시’를 한곳에 모았습니다. 두 목록 사이를 이동해도 선택한 기관은 유지됩니다. 기존 `#view=library`와 `#view=forms` 링크도 그대로 열립니다.
 
 ## 자료 범위
 
