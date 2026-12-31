@@ -108,6 +108,7 @@ h3{font-size:19px}
 .kind.gold{background:#fff1d0;color:#94600a}
 .kind.blue{background:#e8f1ff;color:#2263c1}
 .kind.purple{background:#f1ecff;color:#7042b5}
+.kind.gray{background:#edf1f7;color:#516178}
 .source{color:#5e6e84;font-size:13px;justify-content:flex-end;font-weight:570;gap:4px}
 .source svg{color:#8696af}
 footer.wrap{padding:24px 5px 38px;gap:16px;color:var(--muted);font-size:14px;line-height:1.55}

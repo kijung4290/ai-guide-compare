@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF 원문 보기 | AI 가이드맵</title>
+  <link rel="icon" href="icon-document.png">
+  <link rel="preload" as="font" href="PretendardVariable.woff2" type="font/woff2" crossorigin>
+  <style>
+    @font-face{font-family:Pretendard;src:url(PretendardVariable.woff2) format("woff2");font-weight:45 920;font-display:swap}
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--blue:#2769df;--bg:#eef3fa;--bar:#ffffffeb;--line:#dce4f0;--ink:#19273e;--muted:#5b6b83}
+    body{min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:Pretendard,system-ui,sans-serif;letter-spacing:-.02em}
+    header{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+    .meta{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 260px}
+    .back{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:#fff;color:#334663;text-decoration:none;font-weight:750;flex:none}
+    .back:hover{border-color:#9fc0f7;color:var(--blue);background:#f2f7ff}
+    .titles{min-width:0}
+    .titles small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .titles h1{font-size:15px;font-weight:780;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .btn, .chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#2e415e;font:650 13px/1 Pretendard,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+    .btn:hover,.chip:hover{border-color:#9fc0f7;color:var(--blue);background:#f0f6ff}
+    .btn:disabled{opacity:.42;cursor:default}
+    .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+    .btn.primary:hover{background:#1d59c4;color:#fff}
+    .pager{display:inline-flex;align-items:center;gap:5px;background:#f4f7fc;border:1px solid var(--line);border-radius:10px;padding:0 8px;height:36px;font-size:13px;font-weight:650;color:#3b4f6e}
+    .pager input{width:46px;height:26px;text-align:center;border:1px solid #cfd9e9;border-radius:7px;background:#fff;color:var(--ink);font:700 13px Pretendard,system-ui,sans-serif}
+    .jumps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;background:#f7fafe;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+    .jumps[hidden]{display:none}
+    .chip{height:30px;padding:0 10px;font-size:12.5px}
+    .chip[aria-current="page"]{background:#e4efff;border-color:#8cb7fa;color:#1751b0}
+    main{flex:1;overflow:auto;padding:18px 12px 34px;display:flex;flex-direction:column;align-items:center;gap:12px}
+    .status{padding:18px 22px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px #1f39630f;color:#3b4e6b;font-size:15px;line-height:1.6;max-width:560px;text-align:center}
+    .status a{color:var(--blue);font-weight:700;text-decoration:underline}
+    .stage{position:relative;background:#fff;border-radius:10px;box-shadow:0 8px 28px #19325c1c;overflow:hidden;max-width:100%}
+    canvas{display:block;max-width:100%;height:auto}
+    .notice{font-size:12.5px;color:var(--muted);text-align:center;padding:0 12px}
+    @media(max-width:640px){
+      header{padding:9px 10px;gap:8px}
+      .titles h1{font-size:14px}
+      .btn{height:34px;padding:0 9px;font-size:12.5px}
+      .hide-sm{display:none}
+      main{padding:12px 6px 28px}
+    }
+  </style>
+  <script src="data.js"></script>
+  <script src="institutions.js"></script>
+  <script src="sources.js"></script>
+  <script src="evidence.js"></script>
+  <script src="welfare.js"></script>
+</head>
+<body>
+  <header>
+    <div class="meta">
+      <a class="back" href="./" title="AI 가이드맵으로 돌아가기" aria-label="AI 가이드맵으로 돌아가기">←</a>
+      <div class="titles">
+        <small id="doc-org">재배포 허용 원문 PDF 뷰어</small>
+        <h1 id="doc-title">원문 불러오는 중…</h1>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="prev" disabled aria-label="이전 쪽">이전</button>
+      <label class="pager" aria-label="쪽 번호 이동">
+        <input id="page-input" type="number" min="1" value="1" inputmode="numeric">
+        <span>/ <b id="page-total">-</b>쪽</span>
+      </label>
+      <button class="btn" id="next" disabled aria-label="다음 쪽">다음</button>
+      <button class="btn hide-sm" id="zoom-out" title="축소" aria-label="축소">−</button>
+      <button class="btn hide-sm" id="zoom-fit" title="화면 폭 맞춤">맞춤</button>
+      <button class="btn hide-sm" id="zoom-in" title="확대" aria-label="확대">+</button>
+      <a class="btn" id="native-link" target="_blank" rel="noopener noreferrer">브라우저 뷰어</a>
+      <a class="btn primary" id="download-link" download>다운로드</a>
+    </div>
+  </header>
+  <div class="jumps" id="jumps" hidden></div>
+  <main id="main">
+    <div class="status" id="status">PDF 원문을 불러오고 있습니다…</div>
+    <div class="stage" id="stage" hidden><canvas id="canvas"></canvas></div>
+    <p class="notice" id="license-note"></p>
+  </main>
+  <script type="module">
+    const params = new URLSearchParams(location.search);
+    const docId = params.get('doc') || '';
+    const file = sourceFiles[docId];
+    const guide = guides[docId === '108ko' ? '108' : docId];
+    const statusEl = document.getElementById('status');
+    const stageEl = document.getElementById('stage');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const pageInput = document.getElementById('page-input');
+    const pageTotal = document.getElementById('page-total');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+    const nativeLink = document.getElementById('native-link');
+    const downloadLink = document.getElementById('download-link');
+    const jumpsEl = document.getElementById('jumps');
+
+    if (!file || !file.path || !guide) {
+      statusEl.innerHTML = '재배포가 허용되어 사이트에 보관된 PDF 문서만 이 뷰어로 열 수 있습니다.<br><a href="./">AI 가이드맵으로 돌아가기</a>';
+      throw new Error('Unsupported document');
+    }
+
+    const orgLabel = groups[guide.org][0];
+    const editionLabel = docId === '108ko' ? ' (한국어 번역본)' : docId === '108' ? ' (영문 원본)' : '';
+    document.title = `${guide.title}${editionLabel} | AI 가이드맵`;
+    document.getElementById('doc-org').textContent = `${orgLabel} · 표지부터 1쪽으로 센 PDF 쪽수`;
+    document.getElementById('doc-title').textContent = guide.title + editionLabel;
+    downloadLink.href = file.path;
+    document.getElementById('license-note').innerHTML =
+      `이용 조건: <a href="${file.terms}" target="_blank" rel="noopener noreferrer">${file.license}</a> · ${file.pages}쪽`;
+
+    const clamp = (n, max) => Math.max(1, Math.min(max, Number.isFinite(n) ? n : 1));
+    let currentPage = clamp(parseInt(params.get('page'), 10) || 1, file.pages);
+    let zoom = 1;
+    let fitMode = true;
+    let pdfDoc = null;
+    let renderTask = null;
+    let pendingPage = null;
+
+    function updateLinks() {
+      nativeLink.href = `${file.path}#page=${currentPage}`;
+      pageInput.value = currentPage;
+      prevBtn.disabled = !pdfDoc || currentPage <= 1;
+      nextBtn.disabled = !pdfDoc || currentPage >= pdfDoc.numPages;
+      jumpsEl.querySelectorAll('button').forEach(btn => {
+        btn.setAttribute('aria-current', Number(btn.dataset.p) === currentPage ? 'page' : 'false');
+      });
+      const nextUrl = new URL(location.href);
+      nextUrl.searchParams.set('page', String(currentPage));
+      history.replaceState(null, '', nextUrl);
+    }
+
+    const cited = (params.get('pages') || '').split(',').map(s => s.trim()).filter(Boolean);
+    if (cited.length > 1) {
+      jumpsEl.hidden = false;
+      jumpsEl.innerHTML = '<span>인용된 쪽 바로가기</span>' + cited.map(range => {
+        const p = clamp(parseInt(range, 10), file.pages);
+        return `<button class="chip" data-p="${p}">${range}쪽</button>`;
+      }).join('');
+      jumpsEl.addEventListener('click', e => {
+        const btn = e.target.closest('button[data-p]');
+        if (btn) goTo(Number(btn.dataset.p));
+      });
+    }
+
+    async function renderPage(num) {
+      if (!pdfDoc) return;
+      if (renderTask) {
+        pendingPage = num;
+        renderTask.cancel();
+        return;
+      }
+      currentPage = clamp(num, pdfDoc.numPages);
+      updateLinks();
+      try {
+        const page = await pdfDoc.getPage(currentPage);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const maxWidth = Math.min(980, window.innerWidth - 28);
+        const scale = fitMode ? Math.max(0.5, maxWidth / baseViewport.width) : zoom;
+        zoom = scale;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const viewport = page.getViewport({ scale: scale * dpr });
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
+        canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
+        stageEl.hidden = false;
+        statusEl.hidden = true;
+        renderTask = page.render({ canvasContext: ctx, viewport });
+        await renderTask.promise;
+        renderTask = null;
+        if (pendingPage !== null) {
+          const next = pendingPage;
+          pendingPage = null;
+          renderPage(next);
+        }
+      } catch (err) {
+        renderTask = null;
+        if (err?.name === 'RenderingCancelledException' && pendingPage !== null) {
+          const next = pendingPage;
+          pendingPage = null;
+          renderPage(next);
+        }
+      }
+    }
+
+    function goTo(num) {
+      if (!pdfDoc) return;
+      renderPage(num);
+      document.getElementById('main').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    prevBtn.onclick = () => goTo(currentPage - 1);
+    nextBtn.onclick = () => goTo(currentPage + 1);
+    pageInput.addEventListener('change', () => goTo(parseInt(pageInput.value, 10)));
+    document.getElementById('zoom-in').onclick = () => { fitMode = false; zoom = Math.min(3, zoom * 1.2); renderPage(currentPage); };
+    document.getElementById('zoom-out').onclick = () => { fitMode = false; zoom = Math.max(0.5, zoom / 1.2); renderPage(currentPage); };
+    document.getElementById('zoom-fit').onclick = () => { fitMode = true; renderPage(currentPage); };
+    window.addEventListener('resize', () => { if (fitMode && pdfDoc) renderPage(currentPage); });
+    window.addEventListener('keydown', e => {
+      if (e.target === pageInput) return;
+      if (e.key === 'ArrowLeft') goTo(currentPage - 1);
+      if (e.key === 'ArrowRight') goTo(currentPage + 1);
+    });
+
+    async function loadPdfJs() {
+      const cdns = [
+        ['https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'],
+        ['https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.min.mjs', 'https://unpkg.com/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs']
+      ];
+      for (const [libUrl, workerUrl] of cdns) {
+        try {
+          const lib = await import(libUrl);
+          lib.GlobalWorkerOptions.workerSrc = workerUrl;
+          return lib;
+        } catch {}
+      }
+      return null;
+    }
+
+    updateLinks();
+    const pdfjsLib = await loadPdfJs();
+    if (!pdfjsLib) {
+      statusEl.innerHTML = `내장 뷰어를 불러오지 못해 브라우저 기본 PDF로 이동합니다.<br><a href="${file.path}#page=${currentPage}">${currentPage}쪽 바로 열기</a>`;
+      location.replace(`${file.path}#page=${currentPage}`);
+    } else {
+      try {
+        pdfDoc = await pdfjsLib.getDocument({
+          url: file.path,
+          cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/',
+          cMapPacked: true
+        }).promise;
+        pageTotal.textContent = pdfDoc.numPages;
+        pageInput.max = pdfDoc.numPages;
+        await renderPage(currentPage);
+      } catch {
+        statusEl.innerHTML = `PDF를 표시하는 중 오류가 발생했습니다.<br><a href="${file.path}#page=${currentPage}">브라우저 기본 뷰어로 ${currentPage}쪽 열기</a>`;
+      }
+    }
+  </script>
+</body>
+</html>

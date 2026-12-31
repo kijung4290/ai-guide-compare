@@ -41,8 +41,8 @@
 
 발행처의 게시물과 파일을 기준으로 대조했습니다. 29종 중 22종은 지침·안내서·토론회 초안 등이 담긴 PDF, 2종은 한국보건복지인재원과 법원행정처의 발간 보도자료 PDF, 5종은 웹·그림·전자책 자료입니다. 방송미디어통신위원회는 보도자료 붙임에 윤리원칙 전문이 있습니다. 보도자료만 확인한 두 건은 교재·가이드북 전문의 내용을 추정하지 않았습니다. 이 비교는 각 자료의 관련 항목을 선별한 것으로, 모든 문장을 망라하지 않습니다.
 
-- [직접 다운로드](https://kijung4290.github.io/ai-guide-compare/#view=library&format=stored)에서 8종의 파일 9개를 제공합니다. WHO의 영문 원본과 한국어 번역본은 한 종으로 집계합니다.
-- [발행처 PDF](https://kijung4290.github.io/ai-guide-compare/#view=library&format=publisher) 16종 중 14종은 공개 파일을 연결합니다. 서울대와 서울장애인종합복지관은 게시물에서 첨부파일을 선택합니다. PDF가 브라우저에서 열리면 뷰어의 다운로드 버튼을 이용하세요.
+- [직접 다운로드](https://kijung4290.github.io/ai-guide-compare/#view=library&format=stored)에서 재배포가 허용된 8종의 파일 9개를 제공하며, 내장 PDF 뷰어(`viewer.html`)로 모바일과 PC 모두에서 해당 쪽으로 바로 이동할 수 있습니다. WHO의 영문 원본과 한국어 번역본은 한 종으로 집계합니다.
+- [발행처 PDF](https://kijung4290.github.io/ai-guide-compare/#view=library&format=publisher) 16종 중 14종은 공개 파일을 연결합니다. 서울대와 서울장애인종합복지관은 게시물에서 첨부파일을 선택합니다. 재배포가 허용되지 않았거나 확인되지 않은 자료는 화면에 ‘재배포 미허용·미확인’으로 표기하고 기존 방식대로 발행처로 연결합니다. PDF가 브라우저에서 열리면 뷰어의 다운로드 버튼을 이용하세요.
 - [웹·그림·전자책 자료](https://kijung4290.github.io/ai-guide-compare/#view=library&format=web)는 해당 판의 원문 페이지로 연결합니다. 이전 판의 PDF로 대체하거나 웹 화면을 PDF로 변환하지 않았습니다.
 
 ## 사회복지 현장 자료와 양식

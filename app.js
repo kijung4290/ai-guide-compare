@@ -9,7 +9,14 @@ const allRows = topics.flatMap(t=>t.rows);
 const orgName = id => groups[id][0];
 const mark = id => `<span class="mark" style="--org:${groups[id][2]}">${icon(groups[id][1],21)}</span>`;
 const publisher = id => `<span class="publisher">${mark(id)}<b>${orgName(id)}</b></span>`;
-for (const [id,g] of Object.entries(guides)) g.source=sourceFiles[id];
+for (const [id,g] of Object.entries(guides)) { g.id=id; g.source=sourceFiles[id]; }
+const viewerUrl = (docId, page=1, allPages='') =>
+  `viewer.html?doc=${encodeURIComponent(docId)}&page=${parseInt(page,10)||1}${allPages&&allPages.includes(',')?'&pages='+encodeURIComponent(allPages):''}`;
+const noRedistribute = g => Boolean(g.source && !g.source.path && !g.source.usage);
+const redistributionBadge = g => !g.source ? ''
+  : g.source.path ? '<span class="kind green">쪽 바로 이동</span> '
+  : noRedistribute(g) ? '<span class="kind gray">재배포 미허용·미확인</span> '
+  : '';
 const locationText = ([id,page]) => {
   const file=sourceFiles[id];
   if (!file) return page;
@@ -108,6 +115,9 @@ const downloadIcon='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 
 function sourceNote(g) {
   const notes=[g.summary||g.note];
   if(g.org==='pipc') notes.push('안내서 무단 전재 금지 · 인용 시 출처 표시');
+  if(noRedistribute(g)) notes.push(g.source.inline
+    ? '재배포가 허용되지 않았거나 확인되지 않아 내장 PDF 뷰어 대신 기존 방식대로 발행처 PDF로 연결합니다.'
+    : '재배포가 허용되지 않았거나 확인되지 않아 PDF 해당 쪽 바로 이동을 지원하지 않으며, 기존 방식대로 발행처에서 내려받아 확인합니다.');
   if(g.source?.inline) notes.push('PDF를 연 뒤 브라우저의 다운로드 버튼으로 저장하세요.');
   return notes.filter(Boolean).map(n=>`<small class="note">${n}</small>`).join('');
 }
@@ -126,17 +136,19 @@ function links(g,pages,t) {
     if(g.org==='nurim'&&pages) actions.unshift(external(nurimSupport+'#page/'+pages.match(/\d+/)[0],'부록 근거 보기'));
     return `<div class="links">${actions.join('')}${external(g.url,g===guides[8]?'그림 원문 보기':'발행처 웹 원문')}</div>`;
   }
-  function local(f,label,position) {
+  function local(docId,f,label,position) {
     const name=label+'PDF';
-    const jumps=position?position.split(', ').map(range=>external(f.path+'#page='+parseInt(range,10),label+range+'쪽 보기')).join(''):external(f.path,name+' 보기');
+    const jumps=position
+      ? position.split(', ').map(range=>external(viewerUrl(docId,range,position),label+range+'쪽 바로 보기')).join('')
+      : external(viewerUrl(docId,1),name+' 바로 보기');
     actions.push(`<div class="edition"><a href="${f.path}" download aria-label="${g.title} ${name} 다운로드">${downloadIcon}${name} 다운로드</a>${jumps}</div>`);
   }
   if (g.org==='who') {
-    local(sourceFiles['108ko'],'한국어 ',t?translatedPages[t.key]||pages:null);
-    local(file,'영문 ',pages);
+    local('108ko',sourceFiles['108ko'],'한국어 ',t?translatedPages[t.key]||pages:null);
+    local('108',file,'영문 ',pages);
     actions.push(external(translationUrl,'번역본 발행처'));
   } else if(file.path) {
-    local(file,file.press?'보도자료 ':'',pages);
+    local(g.id,file,file.press?'보도자료 ':'',pages);
   } else if(file.direct) {
     const dest=file.inline&&pages?file.direct+'#page='+parseInt(pages,10):file.direct;
     actions.push(external(dest,file.inline?'발행처 PDF 열기':file.press?'보도자료 PDF 다운로드':'발행처 PDF 다운로드'));
@@ -156,16 +168,16 @@ function relatedForms(id) {
 function formCard(f){
   const g=guides[f.id], file=g.source;
   const place=f.pages?`PDF ${f.pages}쪽`:f.place;
-  const jump=file?.path||file?.inline;
   const dest=f.url||(f.anchor?g.url+'#'+f.anchor:
-    jump?(file.path||file.direct)+'#page='+parseInt(f.pages,10):file.direct);
-  const label=f.link||(f.anchor?'웹에서 보기':jump?`${parseInt(f.pages,10)}쪽 열기`:'발행처 PDF 받기');
+    file?.path?viewerUrl(String(f.id),f.pages):
+    file?.inline?file.direct+'#page='+parseInt(f.pages,10):file.direct);
+  const label=f.link||(f.anchor?'웹에서 보기':file?.path?`${parseInt(f.pages,10)}쪽 바로 보기`:file?.inline?`${parseInt(f.pages,10)}쪽 열기`:'발행처 PDF 받기');
   return `<section class="form-card" id="form-${f.key}" tabindex="-1">
-    <div class="form-by">${publisher(g.org)}${badge(g)}</div>
+    <div class="form-by">${publisher(g.org)}${badge(g)||redistributionBadge(g)}</div>
     <h3>${f.name}</h3>
     <small class="form-meta">${uses[f.use]} · ${f.type} · ${place}</small>
     <p>${f.text}</p>
-    <div class="form-bottom"><small>이용 조건 · ${usage(g)}</small>
+    <div class="form-bottom"><small>이용 조건 · ${usage(g)}${noRedistribute(g)?' (재배포 미허용·미확인 · 발행처 연결)':''}</small>
       <div class="links">${external(dest,label)}${external(g.url,f.id===114?'PDF 게시물':f.id===115?'토론회 자료집':'발행처 안내')}</div>
     </div></section>`;
 }
@@ -300,7 +312,7 @@ function library() {
     <div class="formats" role="group" aria-label="자료 제공 방식">${Object.entries(formats).map(([key,title])=>`<button data-format="${key}" aria-pressed="${format===key}">${title} <span>${items(key).length}</span></button>`).join('')}</div>
     ${list.map(id=>{
       const g=guides[id];
-      return `<article data-guide="${id}">${publisher(g.org)}<div><small>${metadata(g)}</small><h3>${badge(g)}${g.title}</h3>${g.original?`<small lang="en">${g.original}</small>`:''}
+      return `<article data-guide="${id}">${publisher(g.org)}<div><small>${metadata(g)}</small><h3>${badge(g)}${redistributionBadge(g)}${g.title}</h3>${g.original?`<small lang="en">${g.original}</small>`:''}
       ${sourceNote(g)}
       <div class="tags">${relatedForms(id)}${distinctLink(g.org)}${topics.filter(t=>t.rows.some(r=>r[0]==id)).map(t=>`<button data-jump="${t.key}" data-doc="${id}">${t.name}</button>`).join('')}</div>${fileInfo(g)}</div>${links(g)}</article>`;
     }).join('')||'<div class="empty">선택한 기관에 이 형식의 자료가 없습니다.<button class="reset" data-format="all">모든 형식 보기</button></div>'}</section>`;
@@ -328,7 +340,7 @@ function openBox(title,html){
 function sourceInfo(row,t){
   const [id,,kind,title,body]=row, g=guides[id];
   return `<div class="evidence">${publisher(g.org)}<h3>${title}</h3><p>${body}</p>
-  <div class="citation"><small>${badge(g)}${metadata(g)}</small><b>${g.title}</b>
+  <div class="citation"><small>${badge(g)}${redistributionBadge(g)}${metadata(g)}</small><b>${g.title}</b>
   ${g.original?`<small lang="en">${g.original}</small>`:''}
   <strong>${locationText(row)}${row[5]?' · '+row[5]:''}</strong></div>
   ${g.source?'<small>표지를 1쪽으로 센 PDF 순서입니다. 인쇄된 쪽수와 다를 수 있습니다.</small>':''}${sourceNote(g)}${links(g,row[1],t)}${fileInfo(g)}<div class="tags">${distinctLink(g.org)}${relatedForms(id)}</div></div>`;
@@ -357,7 +369,7 @@ function method(){
   <p>2026년 12월 31일 기준 발행기관 ${all.length}곳의 공개 자료 ${guideList.length}종을 확인했습니다. 공동 발행처는 한 묶음으로 셉니다. ‘추가 기관’에는 새로 조사한 국내 6곳이 들어 있습니다.</p>
   <h3>복지·돌봄 자료와 양식</h3><p>서울특별시사회복지사협회 자료는 정책토론회 초안입니다. 시민사회 정책 모델은 비영리 조직을 위한 참고 사례로 구분했습니다. 자료실의 ‘양식·예시’ ${forms.length}건에는 기관이 공개한 점검표, 안내 문구, 교육 사례도 포함됩니다.</p>
   <h3>자료의 범위</h3><p>한국보건복지인재원과 법원행정처는 발간 보도자료에서 확인한 범위만 다룹니다. WHO는 영문판과 국가생명윤리정책원의 한국어 번역본을 대조해 한 종으로 셉니다. 해외 지침의 적용 범위는 지역과 기관별로 다릅니다.</p>
-  <h3>원문은 어떻게 받나요?</h3><p>직접 다운로드는 발행처에서 받은 파일을 그대로 제공합니다. 재배포 조건이 불분명하거나 별도 허락이 필요한 자료는 발행처로 연결합니다. 파일별 이용 조건과 확인값은 자료실의 ‘원문 자료’에서 볼 수 있습니다.</p>
+  <h3>원문은 어떻게 받나요?</h3><p>재배포가 허용된 8종(9개 PDF)은 원본 파일을 보관해 내장 PDF 뷰어로 해당 쪽 바로 이동과 직접 다운로드를 지원합니다. 재배포 조건이 불분명하거나 허락이 필요한 자료는 ‘재배포 미허용·미확인’으로 표시하고 기존 방식대로 발행처로 연결합니다. 파일별 이용 조건과 확인값은 자료실의 ‘원문 자료’에서 볼 수 있습니다.</p>
   <h3>공통 원칙과 기관별 차이</h3><p>${topics.length}개 주제로 묶은 ${allRows.length}개 항목은 편집한 요약입니다. 공통 원칙은 각 주제에서 반복되는 취지이며, 차이는 적용 대상·제한 범위·절차 등 각 문서가 강조한 부분입니다. 한 기관만의 규정이라는 뜻은 아닙니다.</p>
   <h3>표시를 읽는 법</h3><p>제한은 하지 말라는 내용, 주의는 위험 안내, 권고는 권장하는 행동입니다. 원칙과 지침은 판단 기준과 절차를, 실무와 예시는 활용 방법을 뜻합니다. 편집상 분류이며 법적 구속력을 평가하지 않습니다.</p>
   <h3>근거 확인</h3><p>PDF 쪽수는 표지부터 셉니다. 그림과 웹 자료는 항목명을 표시합니다. 실제 적용 전 발행처의 개정본과 내부 규정을 확인하세요.</p>
