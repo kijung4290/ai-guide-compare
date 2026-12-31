@@ -9,19 +9,19 @@ const sourceFiles = {
     "terms": "https://www.kogl.or.kr/info/licenseType1.do"
   },
   "4": {
-    "pages": 71,
-    "bytes": 4132474,
-    "sha256": "07a47682279527b446beedc13e6a3ee6f43dddd2de6531c8c368fa1013cc7edf",
+    "pages": 70,
+    "bytes": 4205133,
+    "sha256": "db07bfea32ef61d2f9234f873ed1ca02372cc8383e7802aca2e850c7576c8cef",
     "direct": "https://www.pipc.go.kr/np/cmm/fms/FileDown.do?atchFileId=FILE_000000000561874&fileSn=1&fileExtsn=pdf"
   },
   "5": {
-    "pages": 51,
-    "bytes": 3196840,
-    "sha256": "aa4cb6d847d57790ded32650ab62a5ef5e0efb0d5ec1ff7db0d0658f99f206e5",
+    "pages": 52,
+    "bytes": 3299988,
+    "sha256": "922edfc537526eb2ea42ba3e6abf018cf4f539cad73cbe0fa82f58bb6953cc9e",
     "path": "pdf/school-ai-teachers.pdf",
     "license": "공공누리 제1유형",
     "terms": "https://www.kogl.or.kr/info/licenseType1.do",
-    "direct": "https://www.moe.go.kr/boardCnts/fileDown.do?m=020402&s=moe&fileSeq=d5a95bcf84c9d15d05806dca275da951"
+    "direct": "https://www.moe.go.kr/boardCnts/fileDown.do?m=020402&s=moe&fileSeq=19ff6b02e44f78d8ad4960110a45fe38"
   },
   "11": {
     "pages": 38,

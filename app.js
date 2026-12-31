@@ -64,12 +64,13 @@ function filterButton() {
   return `<div class="filters">${selected.length<all.length?'<button class="reset" data-reset>초기화</button>':''}
     <button class="raised" data-filter>${icon('sliders',17)}기관 선택${selected.length<all.length?total(selected.length):''}</button></div>`;
 }
+const kindClass = kind => ({제한:'red',주의:'gold',권고:'green',실무:'purple',예시:'purple'}[kind]||'blue');
+const pressOnly = id => Object.values(guides).filter(g=>g.org===id).every(g=>g.source?.press);
 function record(row) {
   const [id,,kind,title,body] = row;
-  const klass = {제한:'red',주의:'gold',권고:'green',실무:'purple',예시:'purple'}[kind]||'blue';
   return `<button class="record" data-source="${id}">
     ${publisher(orgOf(row))}
-    <span class="description"><span class="line">${badge(guides[id])}<span class="kind ${klass}">${kind}</span><b>${title}</b></span><span>${guides[id].edition?`<b>${guides[id].edition} · </b>`:''}${body}</span></span>
+    <span class="description"><span class="line">${badge(guides[id])}<span class="kind ${kindClass(kind)}">${kind}</span><b>${title}</b></span><span>${guides[id].edition?`<b>${guides[id].edition} · </b>`:''}${body}</span></span>
     <span class="source">${locationText(row)} ${icon('next',16)}</span></button>`;
 }
 function comparison() {
@@ -94,9 +95,9 @@ function comparison() {
 }
 function matrix() {
   return `<section class="panel wide"><div class="heading"><h2>기관별 주제 비교표</h2>${filterButton()}</div>
-    <p class="hint">기관명을 누르면 그 기관의 특징 조항을, 숫자를 누르면 해당 주제의 원문 근거를 볼 수 있습니다. 숫자는 이 페이지에서 정리한 문서 수입니다.</p>
+    <p class="hint">기관명을 누르면 그 기관의 특징 조항을, 숫자를 누르면 해당 주제의 원문 근거를 볼 수 있습니다. 숫자와 색의 진하기는 규제 강도가 아니라 이 페이지에서 정리한 문서 수(1~3종)입니다.</p>
     <div class="tablebox"><table><thead><tr><th>발행 기관</th>${topics.map(t=>`<th><button data-topic="${t.key}">${icon(t.icon)}${t.name}</button></th>`).join('')}</tr></thead>
-    <tbody>${selected.map(id=>`<tr><th><button class="matrix-org" data-distinct="${id}" aria-label="${orgName(id)} 특징 조항 보기">${publisher(id)}${icon('next',14)}</button>${id==='sasw'?badge(guides[115]):id==='civil'?badge(guides[116]):''}</th>${topics.map(t=>{
+    <tbody>${selected.map(id=>`<tr><th><button class="matrix-org" data-distinct="${id}" aria-label="${orgName(id)} 특징 조항 보기">${publisher(id)}${icon('next',14)}</button>${id==='sasw'?badge(guides[115]):id==='civil'?badge(guides[116]):pressOnly(id)?'<span class="kind gold">보도자료</span>':''}</th>${topics.map(t=>{
       const rows=t.rows.filter(r=>orgOf(r)===id);
       return `<td>${rows.length?`<button class="cell level${rows.length}" data-cell="${t.key}" data-org="${id}" aria-label="${orgName(id)} ${t.name} ${rows.length}건">${rows.length}</button>`:'–'}</td>`;
     }).join('')}</tr>`).join('')}</tbody></table></div>
@@ -181,10 +182,12 @@ function pickInstitutions(id,other='',control=''){
 function pairColumn(pair,id,primary){
   const org=guides[id].org;
   const rows=pair.t.rows.filter(r=>peer?orgOf(r)===org:r[0]===id);
+  const multi=rows.length>1;
   const evidence=rows.map(row=>{
     const [doc,,kind]=row,g=guides[doc];
     return `<button class="paired-clause" data-evidence="${doc}" data-key="${pair.t.key}">
-      <span class="clause-type">${badge(g)}${g.source?.press?'<span class="kind gold">보도자료</span>':''}<span class="kind blue">${kind}</span>${g.edition?g.edition+' · ':''}${row[3]}</span>
+      <span class="clause-type">${badge(g)}${g.source?.press?'<span class="kind gold">보도자료</span>':''}<span class="kind ${kindClass(kind)}">${kind}</span>${g.edition?g.edition+' · ':''}${row[3]}</span>
+      ${multi&&!g.edition?`<small class="clause-doc">${g.title}</small>`:''}
       <span>${pair.texts[doc]||row[4]}</span>
       <span class="clause-source">${icon('file',15)} ${locationText(row)} · 근거 보기 ${icon('next',15)}</span></button>`;
   }).join('');
@@ -202,7 +205,7 @@ function distinctView(){
       <label>비교 기관<select id="peer-org"><option value="">주제별 추천 기관</option>${options(peer,focusOrg)}</select></label>
     </div>
     <div class="pair-status" aria-live="polite"><h3>${peer?'두 기관에서 확인한 주제':'대표 비교'} ${total(entries.length+(peer?'개':'건'))}</h3>
-      ${peer?'<button class="reset" data-suggest>추천 비교로 돌아가기</button>':'<small>비교 기관을 직접 고르면 공통 주제를 모두 볼 수 있어요.</small>'}</div>
+      ${peer?`<div class="pair-actions"><button class="reset" data-map-pair>${icon('matrix',15)}두 기관 비교표 보기</button><button class="reset" data-suggest>추천 비교로 돌아가기</button></div>`:'<small>비교 기관을 직접 고르면 공통 주제를 모두 볼 수 있어요.</small>'}</div>
     ${entries.map(p=>`<section class="pair"><div class="pair-title"><span class="kind blue">${p.t.name}</span><h3>${p.question}</h3></div>
       <div class="pair-grid">${pairColumn(p,p.first,true)}${pairColumn(p,p.second,false)}</div>
       ${peer?'':`<button class="pair-more" data-peer="${guides[p.second].org}">두 기관의 공통 주제 모두 보기 ${icon('next',15)}</button>`}</section>`).join('')||
@@ -351,7 +354,7 @@ function method(){
   <h3>기관별 특징은 어떻게 골랐나요?</h3>
   <p>같은 주제에서 적용 대상이나 시점, 절차에 차이가 있는 조항 ${differences.length}쌍을 골랐습니다. 비교 기관을 직접 지정하면 양쪽 자료에서 근거를 확인한 모든 공통 주제를 보여 줍니다.</p>
   <h3>어떤 자료를 비교했나요?</h3>
-  <p>2026년 12월 30일 기준 발행기관 ${all.length}곳의 공개 자료 ${guideList.length}종을 확인했습니다. 공동 발행처는 한 묶음으로 셉니다. ‘추가 기관’에는 새로 조사한 국내 6곳이 들어 있습니다.</p>
+  <p>2026년 12월 31일 기준 발행기관 ${all.length}곳의 공개 자료 ${guideList.length}종을 확인했습니다. 공동 발행처는 한 묶음으로 셉니다. ‘추가 기관’에는 새로 조사한 국내 6곳이 들어 있습니다.</p>
   <h3>복지·돌봄 자료와 양식</h3><p>서울특별시사회복지사협회 자료는 정책토론회 초안입니다. 시민사회 정책 모델은 비영리 조직을 위한 참고 사례로 구분했습니다. 자료실의 ‘양식·예시’ ${forms.length}건에는 기관이 공개한 점검표, 안내 문구, 교육 사례도 포함됩니다.</p>
   <h3>자료의 범위</h3><p>한국보건복지인재원과 법원행정처는 발간 보도자료에서 확인한 범위만 다룹니다. WHO는 영문판과 국가생명윤리정책원의 한국어 번역본을 대조해 한 종으로 셉니다. 해외 지침의 적용 범위는 지역과 기관별로 다릅니다.</p>
   <h3>원문은 어떻게 받나요?</h3><p>직접 다운로드는 발행처에서 받은 파일을 그대로 제공합니다. 재배포 조건이 불분명하거나 별도 허락이 필요한 자료는 발행처로 연결합니다. 파일별 이용 조건과 확인값은 자료실의 ‘원문 자료’에서 볼 수 있습니다.</p>
@@ -492,6 +495,7 @@ document.addEventListener('click',e=>{
   }
   if('swap' in d)pickInstitutions(peer,focusOrg,'focus-org');
   if('suggest' in d)pickInstitutions(focusOrg,'','peer-org');
+  if('mapPair' in d){change('map',topic,[focusOrg,peer]);window.scrollTo(0,0)}
   if(d.peer){pickInstitutions(focusOrg,d.peer);$('#peer-org').focus({preventScroll:true})}
   if(d.evidence){
     const t=topics.find(t=>t.key===d.key);

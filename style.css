@@ -391,6 +391,8 @@ th button.matrix-org{display:flex;flex-direction:row;width:100%;height:auto;min-
 .swap:disabled{opacity:.4;cursor:default}
 .pair-status{justify-content:space-between;gap:10px;margin:23px 0 14px;flex-wrap:wrap}
 .pair-status h3{font-size:18px}
+.pair-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.clause-doc{font-size:13px;font-weight:620;color:#4f6484}
 .pair{padding:23px 0 20px;border-top:1px solid var(--line)}
 .pair-title{gap:10px;margin-bottom:15px}
 .pair-title h3{font-size:20px}

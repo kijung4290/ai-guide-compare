@@ -2,7 +2,7 @@
 
 [기관별 AI 가이드 비교](https://kijung4290.github.io/ai-guide-compare/) · [기관별 특징](https://kijung4290.github.io/ai-guide-compare/#view=distinct&focus=scrc) · [자료실](https://kijung4290.github.io/ai-guide-compare/#view=library) · [AI 스킬](https://kijung4290.github.io/ai-guide-compare/#view=skill) · [WHO 비교표](https://kijung4290.github.io/ai-guide-compare/#view=map&org=who)
 
-2026년 12월 30일 기준으로 발행기관 25곳의 공개 자료 29종에서 11개 주제의 근거 216건을 정리했습니다. 공동 발행처는 한 묶음으로 셉니다.
+2026년 12월 31일 기준으로 발행기관 25곳의 공개 자료 29종에서 11개 주제의 근거 216건을 정리했습니다. 공동 발행처는 한 묶음으로 셉니다.
 
 [복지·돌봄 비교표](https://kijung4290.github.io/ai-guide-compare/#view=map&org=scrc,sasw,seongsu,nurim,cj,kohi,mohw,basw,who,civil) · [양식·예시 19건](https://kijung4290.github.io/ai-guide-compare/#view=forms) · [서울장애인종합복지관 양식·예시](https://kijung4290.github.io/ai-guide-compare/#view=forms&org=scrc)
 

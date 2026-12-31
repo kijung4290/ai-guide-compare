@@ -1,6 +1,6 @@
 // AI 스킬 화면의 안내입니다. 메뉴 이름과 이용 조건은 각 서비스의 공식 도움말에서 확인했습니다.
 const skill={
-  name:'welfare-ai-guide', version:'1.0', checked:'2026년 12월 30일',
+  name:'welfare-ai-guide', version:'1.0', checked:'2026년 12월 31일',
   zip:'downloads/welfare-ai-guide.zip', text:'downloads/welfare-ai-guide.txt',
   site:'https://kijung4290.github.io/ai-guide-compare/',
   source:'https://github.com/kijung4290/ai-guide-compare/tree/main/skills/welfare-ai-guide'
